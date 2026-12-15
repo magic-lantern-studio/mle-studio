@@ -55,8 +55,7 @@ public class DwpReaderTest
 		var items = table.getDwpElements().getChildren();
 		assertEquals(1, items.size());
 		DwpSetAttribute set = assertInstanceOf(DwpSetAttribute.class, items.get(0));
-		assertEquals("set0", set.name);
-		assertEquals("MlSet", set.type);
+		assertArrayEquals(new Object[] { "set0", "MlSet", false }, set.getArgs());
 	}
 
 	// B1: the library loads and all three native methods are found.

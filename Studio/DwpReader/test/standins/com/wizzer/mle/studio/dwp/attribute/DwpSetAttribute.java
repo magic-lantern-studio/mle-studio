@@ -1,14 +1,10 @@
 package com.wizzer.mle.studio.dwp.attribute;
 
 /** Test stand-in for the Studio's DwpSetAttribute. */
-public class DwpSetAttribute extends DwpItemAttribute
+public class DwpSetAttribute extends DwpNameTypeAttribute
 {
-	public final String name;
-	public final String type;
-
-	public DwpSetAttribute(String name, String type, boolean isReadOnly)
+	public DwpSetAttribute(String name, String clazz, boolean isReadOnly)
 	{
-		this.name = name;
-		this.type = type;
+		super(name, clazz, isReadOnly);
 	}
 }

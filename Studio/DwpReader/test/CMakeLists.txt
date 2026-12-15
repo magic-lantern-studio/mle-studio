@@ -62,19 +62,19 @@ endif()
 # The tests use the Studio's own DwpReader class. The classes that the native
 # code creates are small stand-ins, so that no Eclipse jars are needed.
 set(PLUGINS ${CMAKE_CURRENT_SOURCE_DIR}/../../plugins)
-set(STANDINS standins/com/wizzer/mle/studio)
+file(GLOB_RECURSE STANDINS CONFIGURE_DEPENDS standins/*.java)
 
 set(CMAKE_JAVA_COMPILE_FLAGS -encoding utf-8)
 add_jar(DwpReaderTests
   SOURCES
     ${PLUGINS}/com.wizzer.mle.studio.dwp/src/java/com/wizzer/mle/studio/dwp/DwpReader.java
     ${PLUGINS}/com.wizzer.mle.studio.framework/src/com/wizzer/mle/studio/framework/StringUtils.java
-    ${STANDINS}/framework/attribute/Attribute.java
-    ${STANDINS}/framework/attribute/VariableListAttribute.java
-    ${STANDINS}/dwp/domain/DwpTable.java
-    ${STANDINS}/dwp/attribute/DwpItemAttribute.java
-    ${STANDINS}/dwp/attribute/DwpSetAttribute.java
+    ${STANDINS}
     src/com/wizzer/mle/studio/dwp/DwpReaderTest.java
+    src/com/wizzer/mle/studio/dwp/TableSupport.java
+    src/com/wizzer/mle/studio/dwp/DwpTableTest.java
+    src/com/wizzer/mle/studio/dwp/DwpCorpusTest.java
+    src/com/wizzer/mle/studio/dwp/StandInsTest.java
   INCLUDE_JARS ${JUNIT_JAR})
 
 # Java loads the library as DwpReader, so a Debug library loses its "d".
@@ -86,11 +86,16 @@ add_dependencies(test_library DwpReader)
 
 enable_testing()
 
-# One CTest test per method, so each runs in a new Java virtual machine; and
-# each a second time with the JNI checks on. Only fatal JNI errors fail a test:
-# the checks also warn that the table builder does not look for exceptions
-# (finding F9 of the test plan).
+# One CTest test per method of DwpReaderTest, so each runs in a new Java virtual
+# machine; and one for each of the other test classes. Each also runs a second
+# time with the JNI checks on. Only fatal JNI errors fail a test: the checks
+# also warn that the table builder does not look for exceptions (finding F9 of
+# the test plan).
 get_target_property(TESTS_JAR DwpReaderTests JAR_FILE)
+set(selections
+  DwpTableTest
+  DwpCorpusTest
+  StandInsTest)
 foreach(method
     loadsAndFindsAllThreeMethods
     readsAWorkprintToBytes
@@ -106,15 +111,27 @@ foreach(method
     anEmptyFileGivesNull
     aFileThatIsNotAWorkprintGivesNull
     anUnreadableFileGivesNull)
+  list(APPEND selections "DwpReaderTest#${method}")
+endforeach()
+
+foreach(selection ${selections})
   foreach(check "" -Xcheck:jni)
-    set(name ${method}${check})
+    string(REPLACE "#" "." id ${selection})
+    set(name ${id}${check})
+    if (selection MATCHES "#")
+      set(select --select-method "com.wizzer.mle.studio.dwp.${selection}")
+    else()
+      set(select --select-class "com.wizzer.mle.studio.dwp.${selection}")
+    endif()
     add_test(NAME ${name}
       COMMAND ${Java_JAVA_EXECUTABLE} ${check}
         --enable-native-access=ALL-UNNAMED
         -Djava.library.path=${CMAKE_CURRENT_BINARY_DIR}/lib
+        -Dworkprints.dir=${CMAKE_CURRENT_SOURCE_DIR}/workprints
+        -Dstudio.plugins=${PLUGINS}
         -jar ${JUNIT_JAR} execute --fail-if-no-tests
         --class-path ${TESTS_JAR}
-        --select-method "com.wizzer.mle.studio.dwp.DwpReaderTest#${method}")
+        ${select})
     set_tests_properties(${name} PROPERTIES
       FAIL_REGULAR_EXPRESSION "FATAL ERROR in native"
       # So that Java can name files with any characters.
