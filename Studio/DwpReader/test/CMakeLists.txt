@@ -53,10 +53,27 @@ set(JUNIT_JAR ${DWPREADER_JUNIT_JAR})
 if (NOT JUNIT_JAR)
   set(JUNIT_VERSION 1.14.5)
   set(JUNIT_JAR ${CMAKE_CURRENT_BINARY_DIR}/junit-platform-console-standalone-${JUNIT_VERSION}.jar)
-  file(DOWNLOAD
-    https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/${JUNIT_VERSION}/junit-platform-console-standalone-${JUNIT_VERSION}.jar
-    ${JUNIT_JAR}
-    EXPECTED_HASH SHA256=beab16fb1a3e7d474e5831a9d6411f31c2e6f58b3b3330e4fd6dd84a296211fb)
+  set(JUNIT_SHA256 beab16fb1a3e7d474e5831a9d6411f31c2e6f58b3b3330e4fd6dd84a296211fb)
+  # Maven Central sometimes answers with an HTTP error, so try again a few times.
+  foreach(attempt RANGE 1 5)
+    file(DOWNLOAD
+      https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/${JUNIT_VERSION}/junit-platform-console-standalone-${JUNIT_VERSION}.jar
+      ${JUNIT_JAR}
+      EXPECTED_HASH SHA256=${JUNIT_SHA256}
+      STATUS JUNIT_STATUS)
+    list(GET JUNIT_STATUS 0 JUNIT_CODE)
+    if (JUNIT_CODE EQUAL 0)
+      break()
+    endif()
+    message(STATUS "Download of JUnit failed (attempt ${attempt} of 5): ${JUNIT_STATUS}")
+    file(REMOVE ${JUNIT_JAR})
+    if (attempt LESS 5)
+      execute_process(COMMAND ${CMAKE_COMMAND} -E sleep 5)
+    endif()
+  endforeach()
+  if (NOT JUNIT_CODE EQUAL 0)
+    message(FATAL_ERROR "Could not download JUnit: ${JUNIT_STATUS}")
+  endif()
 endif()
 
 # The tests use the Studio's own DwpReader class. The classes that the native
