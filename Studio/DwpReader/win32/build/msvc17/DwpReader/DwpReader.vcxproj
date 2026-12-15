@@ -1,0 +1,95 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\common\jni\CDwpJNIRegistry.cpp" />
+    <ClCompile Include="..\..\..\..\common\jni\CDwpReader.cpp" />
+    <ClCompile Include="..\..\..\..\common\jni\CDwpReaderCache.cpp" />
+    <ClCompile Include="..\..\..\..\common\jni\CDwpTableBuilder.cpp" />
+    <ClCompile Include="..\..\..\..\common\jni\DwpReader.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\common\jni\CDwpJNIRegistry.h" />
+    <ClInclude Include="..\..\..\..\common\jni\CDwpReader.h" />
+    <ClInclude Include="..\..\..\..\common\jni\CDwpReaderCache.h" />
+    <ClInclude Include="..\..\..\..\common\jni\CDwpTableBuilder.h" />
+    <ClInclude Include="..\..\..\..\common\include\com_wizzer_mle_studio_dwp_DwpReader.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{C607BCED-E4D6-4BE9-87CC-9E6F7F35B1EE}</ProjectGuid>
+    <RootNamespace>DwpReader</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\..\..\common\include;$(JAVA_HOME)\include;$(JAVA_HOME)\include\win32;$(MLE_ROOT)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>ML_CDECL;MLE_NOT_DLL;MLE_NOT_UTIL_DLL;MLE_NOT_MATH_DLL;MLE_NOT_DWP_DLL;WIN32;_WINDOWS;_USRDLL;_CRT_NONSTDC_NO_DEPRECATE;DWPREADER_EXPORTS;MLE_DEBUG;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>Disabled</Optimization>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>DWPd.lib;DWPBased.lib;DWPModeld.lib;DWPTyped.lib;mlutild.lib;mlmathd.lib;odbc32.lib;odbccp32.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(MLE_ROOT)\lib64\tools;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\..\..\common\include;$(JAVA_HOME)\include;$(JAVA_HOME)\include\win32;$(MLE_ROOT)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>ML_CDECL;MLE_NOT_DLL;MLE_NOT_UTIL_DLL;MLE_NOT_MATH_DLL;MLE_NOT_DWP_DLL;WIN32;_WINDOWS;_USRDLL;_CRT_NONSTDC_NO_DEPRECATE;DWPREADER_EXPORTS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+      <StringPooling>true</StringPooling>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>DWP.lib;DWPBase.lib;DWPModel.lib;DWPType.lib;mlutil.lib;mlmath.lib;odbc32.lib;odbccp32.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(MLE_ROOT)\lib64\tools;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- Java loads the library as DwpReader in both configurations. It is
+       installed into MLE_ROOT and, if MLE_HOME is set, copied into the
+       Studio's plugin. -->
+  <ItemDefinitionGroup>
+    <PostBuildEvent>
+      <Message>Install the DwpReader library and header</Message>
+      <Command>if not exist "$(MLE_ROOT)\bin64" mkdir "$(MLE_ROOT)\bin64"
+copy /y "$(TargetPath)" "$(MLE_ROOT)\bin64\DwpReader.dll"
+copy /y "..\..\..\..\common\include\com_wizzer_mle_studio_dwp_DwpReader.h" "$(MLE_ROOT)\include"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(MLE_HOME)'!=''">
+    <PostBuildEvent>
+      <Command>%(Command)
+set "PLUGIN=$(MLE_HOME)\Studio\plugins\com.wizzer.mle.studio.dwp.reader.win32\os\win32\x86_64"
+if not exist "%PLUGIN%" mkdir "%PLUGIN%"
+copy /y "$(TargetPath)" "%PLUGIN%\DwpReader.dll"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
