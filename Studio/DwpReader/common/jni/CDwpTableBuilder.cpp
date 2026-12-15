@@ -104,6 +104,8 @@ static MlBoolean addAttribute(CDwpTableBuilder *builder, jobject attr, jobject p
 		{
 			// Call the getDwpElements() method, obtaining the VariableListAttribute.
 			jobject vla = (*env).CallObjectMethod(table,methodID);
+			if ((*env).ExceptionCheck())
+				vla = NULL;
 			if (vla != NULL)
 			{
 				// Find the VariableListAttribute class.
@@ -117,6 +119,8 @@ static MlBoolean addAttribute(CDwpTableBuilder *builder, jobject attr, jobject p
 					{
 						// Call the addChild() method.
 						jobject newChild = (*env).CallObjectMethod(vla, methodID, attr, table);
+						if ((*env).ExceptionCheck())
+							newChild = NULL;
 						if (newChild != NULL)
 						{
 							rval = TRUE;
@@ -148,6 +152,8 @@ static MlBoolean addAttribute(CDwpTableBuilder *builder, jobject attr, jobject p
 			{
 				// Call the addChild() method.
 				jobject newChild = (*env).CallObjectMethod(parentAttr, methodID, attr, table);
+				if ((*env).ExceptionCheck())
+					newChild = NULL;
 				if (newChild != NULL)
 				{
 					rval = TRUE;
@@ -187,8 +193,13 @@ static MlBoolean addAttributeTags(CDwpTableBuilder *builder, MleDwpItem *item, j
 					jstring tagStr = (*(builder->m_env)).NewStringUTF(nextTag);
 					if (tagStr != NULL)
 					{
-						jboolean result = (*(builder->m_env)).CallBooleanMethod(
-							attr, mid, tagStr);
+						(*(builder->m_env)).CallBooleanMethod(attr, mid, tagStr);
+						(*(builder->m_env)).DeleteLocalRef(tagStr);
+						if ((*(builder->m_env)).ExceptionCheck())
+						{
+							rval = FALSE;
+							goto endTagProcessing;
+						}
 					} else
 					{
 						rval = FALSE;
@@ -333,9 +344,15 @@ static jobject createNameTypeAttribute(CDwpTableBuilder *builder, MleDwpItem *it
 
 static jobject getPropertyValue(JNIEnv *env, MleDwpProperty *item)
 {
-	jobject retValue;
+	jobject retValue = NULL;
 	jclass propertyValueClass = NULL;
 	const MleDwpDatatype *dataType = item->getDatatype();
+
+	// A string or an array has no value when the library could not read it,
+	// for example when the workprint ends inside it.
+	if ((dataType->isa(MleDwpString::typeId) || dataType->isa(MleDwpIntArray::typeId) ||
+		dataType->isa(MleDwpFloatArray::typeId)) && (item->m_data.m_u.v == NULL))
+		return NULL;
 
 	if (dataType->isa(MleDwpInt::typeId))
 	{
@@ -993,6 +1010,7 @@ static jobject createDSOFile(CDwpTableBuilder *builder, MleDwpDSOFile *item)
 		if (methodID != NULL)
 		{
 			(*env).CallVoidMethod(dsoFileAttr, methodID, nameStr);
+			(*env).ExceptionCheck();
 		}
 
 		// Free local references.

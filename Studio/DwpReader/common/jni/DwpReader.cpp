@@ -80,16 +80,20 @@ static bool getUtf8(JNIEnv *env, jstring str, std::string &result)
 {
 	jclass stringClass = (*env).GetObjectClass(str);
 	jmethodID getBytes = (*env).GetMethodID(stringClass, "getBytes", "(Ljava/lang/String;)[B");
+	(*env).DeleteLocalRef(stringClass);
 	if (getBytes == NULL)
 		return false;
 	jstring charset = (*env).NewStringUTF("UTF-8");
 	if (charset == NULL)
 		return false;
 	jbyteArray bytes = (jbyteArray) (*env).CallObjectMethod(str, getBytes, charset);
-	if ((*env).ExceptionCheck())
+	bool failed = (*env).ExceptionCheck();
+	(*env).DeleteLocalRef(charset);
+	if (failed)
 		return false;
 	result.resize((*env).GetArrayLength(bytes));
 	(*env).GetByteArrayRegion(bytes, 0, (jsize) result.size(), (jbyte *) &result[0]);
+	(*env).DeleteLocalRef(bytes);
 	return true;
 }
 
@@ -118,8 +122,12 @@ Java_com_wizzer_mle_studio_dwp_DwpReader_buildTableFromNativeDwp(JNIEnv *env, jo
 	if (reader.read(FALSE))
 	{
 		// Generate a DwpTable to return to the calling Java class.
-		CDwpTableBuilder *builder = new CDwpTableBuilder(env,reader.getRoot());
-		dwpTable = builder->run();
+		// The builder frees its own references, including the one to the table,
+		// so the caller gets one of its own.
+		CDwpTableBuilder builder(env,reader.getRoot());
+		jobject table = builder.run();
+		if (table != NULL)
+			dwpTable = (*env).NewLocalRef(table);
 	}
 
 	// Clean up.
@@ -199,8 +207,12 @@ Java_com_wizzer_mle_studio_dwp_DwpReader_buildTableFromNativeData(JNIEnv *env, j
 	if (reader.read(FALSE))
 	{
 		// Generate a DwpTable to return to the calling Java class.
-		CDwpTableBuilder *builder = new CDwpTableBuilder(env,reader.getRoot());
-		dwpTable = builder->run();
+		// The builder frees its own references, including the one to the table,
+		// so the caller gets one of its own.
+		CDwpTableBuilder builder(env,reader.getRoot());
+		jobject table = builder.run();
+		if (table != NULL)
+			dwpTable = (*env).NewLocalRef(table);
 	}
 
 	// Clean up.

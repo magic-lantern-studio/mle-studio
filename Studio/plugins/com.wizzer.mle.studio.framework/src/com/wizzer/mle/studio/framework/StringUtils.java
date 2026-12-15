@@ -311,16 +311,16 @@ public class StringUtils
          return new String("");
       }
 
-      String str = new String();
+      StringBuilder str = new StringBuilder();
       for (int x=0+offset; x<data.length; x++)
       {
 			if (data[x] == 0)
 			{
-				return str;
+				return str.toString();
 			}
-         str += (char)data[x];
+         str.append((char)data[x]);
       }
-      return str;
+      return str.toString();
    }
 
    /**

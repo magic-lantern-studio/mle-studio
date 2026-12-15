@@ -92,6 +92,7 @@ add_jar(DwpReaderTests
     src/com/wizzer/mle/studio/dwp/DwpTableTest.java
     src/com/wizzer/mle/studio/dwp/DwpCorpusTest.java
     src/com/wizzer/mle/studio/dwp/StandInsTest.java
+    src/com/wizzer/mle/studio/dwp/DwpRobustnessTest.java
   INCLUDE_JARS ${JUNIT_JAR})
 
 # Java loads the library as DwpReader, so a Debug library loses its "d".
@@ -105,14 +106,20 @@ enable_testing()
 
 # One CTest test per method of DwpReaderTest, so each runs in a new Java virtual
 # machine; and one for each of the other test classes. Each also runs a second
-# time with the JNI checks on. Only fatal JNI errors fail a test: the checks
-# also warn that the table builder does not look for exceptions (finding F9 of
-# the test plan).
+# time with the JNI checks on, and a JNI error or warning fails a test.
 get_target_property(TESTS_JAR DwpReaderTests JAR_FILE)
 set(selections
   DwpTableTest
   DwpCorpusTest
   StandInsTest)
+# Each of these runs alone, so that its memory use is its own.
+foreach(method
+    aTruncatedWorkprintDoesNotCrash noiseDoesNotCrash unbalancedItemsDoNotCrash
+    aMissingIncludeIsReportedAndTheRestIsRead filesThatIncludeEachOtherDoNotLoopForever
+    readsFromSeveralThreadsGiveTheSameTables readOnBytesOfALargeWorkprintIsQuick aWorkprintWithManyItemsIsRead
+    manyReadsDoNotGrowMemoryByFile manyReadsDoNotGrowMemoryByBytes manyReadsDoNotGrowMemoryToBytes)
+  list(APPEND selections "DwpRobustnessTest#${method}")
+endforeach()
 foreach(method
     loadsAndFindsAllThreeMethods
     readsAWorkprintToBytes
@@ -133,6 +140,10 @@ endforeach()
 
 foreach(selection ${selections})
   foreach(check "" -Xcheck:jni)
+    # -Xcheck:jni makes the tests of many items and many reads far too slow.
+    if (check AND selection MATCHES "ManyItems|manyReads")
+      continue()
+    endif()
     string(REPLACE "#" "." id ${selection})
     set(name ${id}${check})
     if (selection MATCHES "#")
@@ -140,8 +151,13 @@ foreach(selection ${selections})
     else()
       set(select --select-class "com.wizzer.mle.studio.dwp.${selection}")
     endif()
+    # A small heap, so that what grows is not the Java garbage of the reads.
+    set(heap "")
+    if (selection MATCHES "manyReads")
+      set(heap -Xmx64m -Xms64m)
+    endif()
     add_test(NAME ${name}
-      COMMAND ${Java_JAVA_EXECUTABLE} ${check}
+      COMMAND ${Java_JAVA_EXECUTABLE} ${check} ${heap}
         --enable-native-access=ALL-UNNAMED
         -Djava.library.path=${CMAKE_CURRENT_BINARY_DIR}/lib
         -Dworkprints.dir=${CMAKE_CURRENT_SOURCE_DIR}/workprints
@@ -150,7 +166,7 @@ foreach(selection ${selections})
         --class-path ${TESTS_JAR}
         ${select})
     set_tests_properties(${name} PROPERTIES
-      FAIL_REGULAR_EXPRESSION "FATAL ERROR in native"
+      FAIL_REGULAR_EXPRESSION "FATAL ERROR in native|WARNING in native method"
       # So that Java can name files with any characters.
       ENVIRONMENT LC_ALL=C.UTF-8)
   endforeach()
