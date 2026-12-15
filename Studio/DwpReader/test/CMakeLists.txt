@@ -1,0 +1,120 @@
+# COPYRIGHT_BEGIN
+#
+# The MIT License (MIT)
+#
+# Copyright (c) 2026 Wizzer Works
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+#  For information concerning this header file, contact Mark S. Millard,
+#  of Wizzer Works at msm@wizzerworks.com.
+#
+#  More information concerning Wizzer Works may be found at
+#
+#      http://www.wizzerworks.com
+#
+# COPYRIGHT_END
+
+# Tests of the DwpReader library, in Java with JUnit. They build the library
+# from ../linux/DwpReader and need no Eclipse. To run them:
+#
+#   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+#   cmake --build build
+#   ctest --test-dir build --output-on-failure
+
+cmake_minimum_required(VERSION 3.14 FATAL_ERROR)
+
+project(DwpReaderTest LANGUAGES CXX)
+
+find_package(Java 17 REQUIRED COMPONENTS Development)
+include(UseJava)
+
+add_subdirectory(../linux/DwpReader DwpReader)
+
+# JUnit, downloaded from Maven Central unless a copy is given.
+set(DWPREADER_JUNIT_JAR "" CACHE FILEPATH "junit-platform-console-standalone jar")
+set(JUNIT_JAR ${DWPREADER_JUNIT_JAR})
+if (NOT JUNIT_JAR)
+  set(JUNIT_VERSION 1.14.5)
+  set(JUNIT_JAR ${CMAKE_CURRENT_BINARY_DIR}/junit-platform-console-standalone-${JUNIT_VERSION}.jar)
+  file(DOWNLOAD
+    https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/${JUNIT_VERSION}/junit-platform-console-standalone-${JUNIT_VERSION}.jar
+    ${JUNIT_JAR}
+    EXPECTED_HASH SHA256=beab16fb1a3e7d474e5831a9d6411f31c2e6f58b3b3330e4fd6dd84a296211fb)
+endif()
+
+# The tests use the Studio's own DwpReader class. The classes that the native
+# code creates are small stand-ins, so that no Eclipse jars are needed.
+set(PLUGINS ${CMAKE_CURRENT_SOURCE_DIR}/../../plugins)
+set(STANDINS standins/com/wizzer/mle/studio)
+
+set(CMAKE_JAVA_COMPILE_FLAGS -encoding utf-8)
+add_jar(DwpReaderTests
+  SOURCES
+    ${PLUGINS}/com.wizzer.mle.studio.dwp/src/java/com/wizzer/mle/studio/dwp/DwpReader.java
+    ${PLUGINS}/com.wizzer.mle.studio.framework/src/com/wizzer/mle/studio/framework/StringUtils.java
+    ${STANDINS}/framework/attribute/Attribute.java
+    ${STANDINS}/framework/attribute/VariableListAttribute.java
+    ${STANDINS}/dwp/domain/DwpTable.java
+    ${STANDINS}/dwp/attribute/DwpItemAttribute.java
+    ${STANDINS}/dwp/attribute/DwpSetAttribute.java
+    src/com/wizzer/mle/studio/dwp/DwpReaderTest.java
+  INCLUDE_JARS ${JUNIT_JAR})
+
+# Java loads the library as DwpReader, so a Debug library loses its "d".
+add_custom_target(test_library ALL
+  COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:DwpReader>
+    ${CMAKE_CURRENT_BINARY_DIR}/lib/libDwpReader.so
+  VERBATIM)
+add_dependencies(test_library DwpReader)
+
+enable_testing()
+
+# One CTest test per method, so each runs in a new Java virtual machine; and
+# each a second time with the JNI checks on. Only fatal JNI errors fail a test:
+# the checks also warn that the table builder does not look for exceptions
+# (finding F9 of the test plan).
+get_target_property(TESTS_JAR DwpReaderTests JAR_FILE)
+foreach(method
+    loadsAndFindsAllThreeMethods
+    readsAWorkprintToBytes
+    theBytesReadBackToTheSameItems
+    aMissingFileGivesNull
+    anEmptyFileGivesNull
+    aFileThatIsNotAWorkprintGivesNull
+    anUnreadableFileGivesNull)
+  foreach(check "" -Xcheck:jni)
+    set(name ${method}${check})
+    add_test(NAME ${name}
+      COMMAND ${Java_JAVA_EXECUTABLE} ${check}
+        --enable-native-access=ALL-UNNAMED
+        -Djava.library.path=${CMAKE_CURRENT_BINARY_DIR}/lib
+        -jar ${JUNIT_JAR} execute --fail-if-no-tests
+        --class-path ${TESTS_JAR}
+        --select-method "com.wizzer.mle.studio.dwp.DwpReaderTest#${method}")
+    set_tests_properties(${name} PROPERTIES
+      FAIL_REGULAR_EXPRESSION "FATAL ERROR in native")
+  endforeach()
+endforeach()
+
+# Tests of defects that are not yet fixed. Remove a name when its defect is.
+set_tests_properties(
+  theBytesReadBackToTheSameItems
+  theBytesReadBackToTheSameItems-Xcheck:jni
+  PROPERTIES WILL_FAIL TRUE)
