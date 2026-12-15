@@ -225,12 +225,16 @@ public class DwpRobustnessTest
 	private static void assertLevelsOff(Runnable read) throws IOException
 	{
 		int perRound = 3000;
-		for (int i = 0; i < perRound; i++)	// Warm up.
+		// Warm up: the compiler and the Java heap settle in the first reads,
+		// and more slowly on a busy machine.
+		for (int i = 0; i < 4 * perRound; i++)
 			read.run();
+		System.gc();
 		long first = residentKb();
 		for (int round = 0; round < 4; round++)
 			for (int i = 0; i < perRound; i++)
 				read.run();
+		System.gc();
 		long growth = residentKb() - first;
 
 		// 12,000 reads; a leak of even 1 KB a read would add 12 MB.
