@@ -58,6 +58,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -140,6 +141,7 @@ public final class DwpViewer extends JFrame
 	}
 
 	private final JTextArea m_text = new JTextArea();
+	private final JLabel m_status = new JLabel("No workprint");
 	private final JTree m_tree = new JTree(new DefaultTreeModel(new DefaultMutableTreeNode(NAME)));
 	private final Timer m_refresh = new Timer(REFRESH_MILLISECONDS, e -> showTree());
 	private final DefaultHighlighter.DefaultHighlightPainter m_painter =
@@ -190,6 +192,12 @@ public final class DwpViewer extends JFrame
 		split.setDividerLocation(320);
 		split.setResizeWeight(0.3);
 		add(split, BorderLayout.CENTER);
+
+		JPanel statusPanel = new JPanel(new BorderLayout());
+		statusPanel.setBorder(BorderFactory.createCompoundBorder(
+			BorderFactory.createMatteBorder(1, 0, 0, 0, Color.LIGHT_GRAY), BorderFactory.createEmptyBorder(3, 8, 3, 8)));
+		statusPanel.add(m_status, BorderLayout.CENTER);
+		add(statusPanel, BorderLayout.SOUTH);
 
 		setJMenuBar(createMenuBar());
 		setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -429,6 +437,25 @@ public final class DwpViewer extends JFrame
 		m_tree.setModel(new DefaultTreeModel(root));
 		m_tree.expandPath(new TreePath(root));
 		restore(expanded);
+		updateStatus(text, table, root);
+	}
+
+	/** Tells in the status panel what the tree shows, and the filter if there is one. */
+	private void updateStatus(String text, DwpTable table, DefaultMutableTreeNode root)
+	{
+		if (table == null)
+		{
+			m_status.setText(text.isBlank() ? "No workprint" : "The workprint could not be read");
+			return;
+		}
+		int all = WorkprintIndex.attributes(table).size();
+		int shown = 0;
+		for (Enumeration<TreeNode> nodes = root.preorderEnumeration(); nodes.hasMoreElements();)
+			if (nodes.nextElement() instanceof DefaultMutableTreeNode node && node.getUserObject() instanceof Entry)
+				shown++;
+		m_status.setText(m_filter == null
+			? all + (all == 1 ? " item" : " items")
+			: "Filter on tag " + m_filter + ": " + shown + " of " + all + (all == 1 ? " item" : " items") + " shown");
 	}
 
 	/**

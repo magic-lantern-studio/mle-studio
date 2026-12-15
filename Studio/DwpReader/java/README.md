@@ -10,6 +10,8 @@ The items of the workprint are in a tree on the left, and the workprint is in a 
 
 Filter on Tag asks for a tag, and limits the tree to the items that have it, with everything inside them and the items that lead to them. The text still shows the whole workprint. Leave the tag empty to show every item again.
 
+The status panel at the bottom of the window gives the number of items, and, while a filter is on, the tag and how many items are shown.
+
 ## Build and run
 
 You need a JDK 17 or later, CMake, and the Digital Workprint, math and utility libraries installed in `$MLE_ROOT`.
