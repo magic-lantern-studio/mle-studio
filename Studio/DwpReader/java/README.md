@@ -1,0 +1,33 @@
+# Digital Workprint Viewer
+
+A Swing tool that reads a Magic Lantern Digital Workprint with `DwpReader`. It needs no Eclipse.
+
+The items of the workprint are in a tree on the left, and the workprint is in a text editor on the right. Selecting an item in the tree highlights it in the text and scrolls to it. The tree is read again from the text a moment after the text changes.
+
+* **File**: Open, Save, Save As and Close.
+* **Edit**: Find and Find and Replace, each in a dialog.
+* **About**: the Wizzer Works copyright.
+
+## Build and run
+
+You need a JDK 17 or later, CMake, and the Digital Workprint, math and utility libraries installed in `$MLE_ROOT`.
+
+```
+export JAVA_HOME=/path/to/jdk
+export MLE_ROOT=/path/to/MagicLantern
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --build build --target run
+```
+
+To open a workprint at the start, configure with `-DDWP_FILE=<file>`. To run without CMake, put `build/lib` on the library path:
+
+```
+java -Djava.library.path=build/lib -jar build/DwpViewer.jar [file]
+```
+
+## Notes
+
+* The tree is built from the text, so the files named by `Include` items are not read into the tree.
+* `DwpReader` reports workprint errors, such as an include that cannot be opened, on the console, not in the window.
+* The classes that the native code creates for the table are small classes of the viewer, in `model`, standing in for the Studio's own, so that no Eclipse jars are needed. They are a copy of the stand-ins of the DwpReader tests, and the two are kept separately.
