@@ -41,6 +41,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -64,11 +65,16 @@ final class FindReplaceDialog extends JDialog
 	private final JCheckBox m_matchCase = new JCheckBox("Match case");
 	private final JCheckBox m_wrap = new JCheckBox("Wrap around", true);
 	private final JLabel m_status = new JLabel(" ");
+	private final IntConsumer m_found;
 
-	FindReplaceDialog(Frame owner, JTextComponent editor, boolean withReplace)
+	/**
+	 * @param found Called with the place in the text of each match that Find Next selects.
+	 */
+	FindReplaceDialog(Frame owner, JTextComponent editor, boolean withReplace, IntConsumer found)
 	{
 		super(owner, withReplace ? "Find and Replace" : "Find", false);
 		m_editor = editor;
+		m_found = found;
 
 		JPanel fields = new JPanel(new GridBagLayout());
 		fields.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
@@ -182,6 +188,7 @@ final class FindReplaceDialog extends JDialog
 			return false;
 		}
 		select(at, at + find.length());
+		m_found.accept(at);
 		m_status.setText(" ");
 		return true;
 	}

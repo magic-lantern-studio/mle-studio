@@ -56,13 +56,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
+import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
+import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTextArea;
@@ -77,6 +81,7 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultHighlighter;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
 
@@ -140,6 +145,9 @@ public final class DwpViewer extends JFrame
 	private final DefaultHighlighter.DefaultHighlightPainter m_painter =
 		new DefaultHighlighter.DefaultHighlightPainter(new Color(255, 235, 150));
 	private Object m_highlight;
+	private String m_filter;		// The tag that the tree is limited to, or null.
+	private boolean m_syncing;		// The tree selection is being set to follow the text.
+	private Set<String> m_tags = new TreeSet<>();	// The tags in the workprint.
 	private FindReplaceDialog m_findDialog;
 	private FindReplaceDialog m_replaceDialog;
 
@@ -173,7 +181,7 @@ public final class DwpViewer extends JFrame
 		m_tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
 		m_tree.addTreeSelectionListener(e ->
 		{
-			if (m_tree.getLastSelectedPathComponent() instanceof DefaultMutableTreeNode node
+			if (! m_syncing && m_tree.getLastSelectedPathComponent() instanceof DefaultMutableTreeNode node
 				&& node.getUserObject() instanceof Entry entry && entry.span() != null)
 				show(entry.span());
 		});
@@ -190,8 +198,7 @@ public final class DwpViewer extends JFrame
 			@Override
 			public void windowClosing(WindowEvent e)
 			{
-				if (confirmDiscard())
-					dispose();
+				exit();
 			}
 		});
 		setPreferredSize(new Dimension(1000, 650));
@@ -210,8 +217,9 @@ public final class DwpViewer extends JFrame
 		file.add(item("Open...", KeyEvent.VK_O, shortcut, this::open));
 		file.add(item("Save", KeyEvent.VK_S, shortcut, this::save));
 		file.add(item("Save As...", KeyEvent.VK_S, shortcut | java.awt.event.InputEvent.SHIFT_DOWN_MASK, this::saveAs));
-		file.addSeparator();
 		file.add(item("Close", KeyEvent.VK_W, shortcut, this::close));
+		file.addSeparator();
+		file.add(item("Exit", KeyEvent.VK_Q, shortcut, this::exit));
 		bar.add(file);
 
 		JMenu edit = new JMenu("Edit");
@@ -219,15 +227,17 @@ public final class DwpViewer extends JFrame
 		edit.add(item("Find...", KeyEvent.VK_F, shortcut, () ->
 		{
 			if (m_findDialog == null)
-				m_findDialog = new FindReplaceDialog(this, m_text, false);
+				m_findDialog = new FindReplaceDialog(this, m_text, false, this::showInTree);
 			m_findDialog.open();
 		}));
 		edit.add(item("Find and Replace...", KeyEvent.VK_H, shortcut, () ->
 		{
 			if (m_replaceDialog == null)
-				m_replaceDialog = new FindReplaceDialog(this, m_text, true);
+				m_replaceDialog = new FindReplaceDialog(this, m_text, true, this::showInTree);
 			m_replaceDialog.open();
 		}));
+		edit.addSeparator();
+		edit.add(item("Filter on Tag...", KeyEvent.VK_T, shortcut, this::filterOnTag));
 		bar.add(edit);
 
 		JMenu about = new JMenu("About");
@@ -344,6 +354,13 @@ public final class DwpViewer extends JFrame
 		updateTitle();
 	}
 
+	/** Closes the window, and so ends the viewer, unless the user cancels. */
+	private void exit()
+	{
+		if (confirmDiscard())
+			dispose();
+	}
+
 	/** Asks what to do with changes that are not saved; returns false if the user cancels. */
 	private boolean confirmDiscard()
 	{
@@ -386,8 +403,10 @@ public final class DwpViewer extends JFrame
 	{
 		String text = m_text.getText();
 		Set<String> expanded = expandedPaths();
-		DefaultMutableTreeNode root = new DefaultMutableTreeNode(m_file == null ? NAME : m_file.getName());
+		String name = m_file == null ? NAME : m_file.getName();
+		DefaultMutableTreeNode root = new DefaultMutableTreeNode(m_filter == null ? name : name + " (tag " + m_filter + ")");
 		DwpTable table = read(text);
+		m_tags = new TreeSet<>();
 		if (table == null)
 		{
 			if (! text.isBlank())
@@ -396,20 +415,99 @@ public final class DwpViewer extends JFrame
 		else
 		{
 			Map<DwpItemAttribute, WorkprintIndex.Span> spans = WorkprintIndex.locate(table, text);
+			for (DwpItemAttribute attribute : WorkprintIndex.attributes(table))
+				m_tags.addAll(attribute.getTags());
 			for (Attribute child : table.getDwpElements().getChildren())
-				root.add(node((DwpItemAttribute) child, spans));
+			{
+				DefaultMutableTreeNode node = node((DwpItemAttribute) child, spans, m_filter);
+				if (node != null)
+					root.add(node);
+			}
+			if (m_filter != null && root.getChildCount() == 0)
+				root.add(new DefaultMutableTreeNode("(no items with the tag " + m_filter + ")"));
 		}
 		m_tree.setModel(new DefaultTreeModel(root));
 		m_tree.expandPath(new TreePath(root));
 		restore(expanded);
 	}
 
-	private static DefaultMutableTreeNode node(DwpItemAttribute attribute, Map<DwpItemAttribute, WorkprintIndex.Span> spans)
+	/**
+	 * The node of an item and its children. With a tag, only the items that have
+	 * the tag are kept, with everything inside them, and the items that lead to
+	 * them; the result is null if there are none.
+	 */
+	private static DefaultMutableTreeNode node(DwpItemAttribute attribute, Map<DwpItemAttribute, WorkprintIndex.Span> spans, String tag)
 	{
+		boolean match = tag == null || attribute.getTags().contains(tag);
 		DefaultMutableTreeNode node = new DefaultMutableTreeNode(new Entry(WorkprintIndex.labelOf(attribute), spans.get(attribute)));
 		for (Attribute child : attribute.getChildren())
-			node.add(node((DwpItemAttribute) child, spans));
-		return node;
+		{
+			DefaultMutableTreeNode kept = node((DwpItemAttribute) child, spans, match ? null : tag);
+			if (kept != null)
+				node.add(kept);
+		}
+		return (match || node.getChildCount() > 0) ? node : null;
+	}
+
+	/** Asks for a tag, and limits the tree to the items with it. The text is not changed. */
+	private void filterOnTag()
+	{
+		JComboBox<String> tags = new JComboBox<>();
+		tags.setEditable(true);
+		tags.addItem("");
+		m_tags.forEach(tags::addItem);
+		tags.setSelectedItem(m_filter == null ? "" : m_filter);
+		JPanel panel = new JPanel(new BorderLayout(0, 6));
+		panel.add(new JLabel("Show only the items with this tag. Leave it empty to show all."), BorderLayout.NORTH);
+		panel.add(tags, BorderLayout.CENTER);
+		if (JOptionPane.showConfirmDialog(this, panel, "Filter on Tag", JOptionPane.OK_CANCEL_OPTION,
+			JOptionPane.QUESTION_MESSAGE) != JOptionPane.OK_OPTION)
+			return;
+		String tag = String.valueOf(tags.getEditor().getItem()).trim();
+		if (tag.startsWith("+"))
+			tag = tag.substring(1);
+		m_filter = tag.isEmpty() ? null : tag;
+		showTree();
+		if (m_filter != null)
+			expandAll();
+	}
+
+	private void expandAll()
+	{
+		for (int row = 0; row < m_tree.getRowCount(); row++)
+			m_tree.expandRow(row);
+	}
+
+	/** Selects the item of the tree that is at a place in the text, and shows it. */
+	private void showInTree(int position)
+	{
+		DefaultMutableTreeNode best = null;
+		int bestLength = Integer.MAX_VALUE;
+		DefaultMutableTreeNode root = (DefaultMutableTreeNode) m_tree.getModel().getRoot();
+		for (Enumeration<TreeNode> nodes = root.preorderEnumeration(); nodes.hasMoreElements();)
+			if (nodes.nextElement() instanceof DefaultMutableTreeNode node && node.getUserObject() instanceof Entry entry
+				&& entry.span() != null && entry.span().start() <= position && position < entry.span().end()
+				&& entry.span().end() - entry.span().start() < bestLength)
+			{
+				best = node;
+				bestLength = entry.span().end() - entry.span().start();
+			}
+		m_syncing = true;	// So that the text stays where the match is.
+		try
+		{
+			if (best == null)
+				m_tree.clearSelection();
+			else
+			{
+				TreePath path = new TreePath(best.getPath());
+				m_tree.setSelectionPath(path);
+				m_tree.scrollPathToVisible(path);
+			}
+		}
+		finally
+		{
+			m_syncing = false;
+		}
 	}
 
 	/** DwpReader prints each workprint that it reads from bytes; that is kept out of the console. */

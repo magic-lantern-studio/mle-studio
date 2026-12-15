@@ -2,11 +2,13 @@
 
 A Swing tool that reads a Magic Lantern Digital Workprint with `DwpReader`. It needs no Eclipse.
 
-The items of the workprint are in a tree on the left, and the workprint is in a text editor on the right. Selecting an item in the tree highlights it in the text and scrolls to it. The tree is read again from the text a moment after the text changes.
+The items of the workprint are in a tree on the left, and the workprint is in a text editor on the right. Selecting an item in the tree highlights it in the text and scrolls to it. The tree is read again from the text a moment after the text changes. The tree labels do not show the tags of the items; the text always shows the workprint as it was opened, with its tags.
 
-* **File**: Open, Save, Save As and Close.
-* **Edit**: Find and Find and Replace, each in a dialog.
+* **File**: Open, Save, Save As, Close and Exit.
+* **Edit**: Find and Find and Replace, each in a dialog, and Filter on Tag. Find Next selects the matching item in the tree as well as in the text.
 * **About**: the Wizzer Works copyright.
+
+Filter on Tag asks for a tag, and limits the tree to the items that have it, with everything inside them and the items that lead to them. The text still shows the whole workprint. Leave the tag empty to show every item again.
 
 ## Build and run
 

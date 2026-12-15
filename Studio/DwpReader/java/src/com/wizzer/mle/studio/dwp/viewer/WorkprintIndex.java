@@ -213,12 +213,10 @@ final class WorkprintIndex
 		return spans;
 	}
 
-	/** The text of an attribute for the tree: its keyword, tags and arguments as in the workprint. */
+	/** The text of an attribute for the tree: its keyword and arguments as in the workprint, without its tags. */
 	static String labelOf(DwpItemAttribute attribute)
 	{
 		StringBuilder label = new StringBuilder(keywordOf(attribute));
-		for (String tag : attribute.getTags())
-			label.append(" +").append(tag);
 		Object[] args = attribute.getArgs();
 		for (int k = 0; k < args.length - 1; k++)	// The last is the read-only flag.
 			label.append(' ').append(args[k] instanceof Object[] array ? Arrays.deepToString(array) : String.valueOf(args[k]));
