@@ -1,0 +1,65 @@
+name: Unit Tests (Ubuntu 24.04)
+
+# Build and run the unit tests of DwpReader (Studio/DwpReader/test) for each
+# build type, after the Ubuntu build has completed successfully, against the
+# Core libraries of that run (its artifact has those of mle-core-dwp).
+on:
+  workflow_run:
+    workflows: [ "Continuous Integration Build (Ubuntu 24.04)" ]
+    types: [ completed ]
+    branches: [ master ]
+  workflow_dispatch:  # Allow manual triggers
+
+env:
+  MLE_ROOT: ${{ github.workspace }}/MagicLantern
+
+jobs:
+  unit-tests:
+    name: Ubuntu 24.04 Unit Tests (${{ matrix.build_type }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [ Release, Debug ]
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      # Test the same commit that was built.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Download the artifact of the Ubuntu build into $MLE_ROOT. When started
+      # manually, the latest successful build is used.
+      - name: Download mle-studio artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run download $RUN_ID \
+            --repo ${{ github.repository }} \
+            --name mle-studio-ubuntu-24.04-${{ matrix.build_type }} \
+            --dir "$MLE_ROOT"
+          ls -R "$MLE_ROOT"
+
+      # CMake downloads JUnit, and checks its hash.
+      - name: Build unit tests
+        run: |
+          cmake -S Studio/DwpReader/test -B build/DwpReader-test -G "Unix Makefiles" \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          cmake --build build/DwpReader-test --parallel 4
+
+      - name: Run unit tests
+        run: ctest --test-dir build/DwpReader-test --output-on-failure
