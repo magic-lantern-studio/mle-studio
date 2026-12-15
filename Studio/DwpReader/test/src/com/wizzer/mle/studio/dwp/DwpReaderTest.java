@@ -146,8 +146,8 @@ public class DwpReaderTest
 		assertIsRead(m_dir.resolve("clapper-\ud83c\udfac.dwp"));
 	}
 
-	// E4, finding F11: a long path is read. CTest does not run this until
-	// mle-core-util is fixed: it now ends the virtual machine.
+	// E4, finding F11: a long path is read. It needs a libmlutil with that
+	// fixed; an older one ends the virtual machine.
 	@Test
 	void aLongPathIsRead() throws IOException
 	{

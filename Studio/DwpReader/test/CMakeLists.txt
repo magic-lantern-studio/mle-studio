@@ -121,8 +121,3 @@ foreach(method
       ENVIRONMENT LC_ALL=C.UTF-8)
   endforeach()
 endforeach()
-
-# Finding F11 of the test plan: MleLinuxPath in mle-core-util overflows on a
-# path of 260 bytes or more. Remove this when that is fixed.
-set_tests_properties(aLongPathIsRead aLongPathIsRead-Xcheck:jni
-  PROPERTIES DISABLED TRUE)
