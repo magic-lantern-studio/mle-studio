@@ -54,21 +54,31 @@ if (NOT JUNIT_JAR)
   set(JUNIT_VERSION 1.14.5)
   set(JUNIT_JAR ${CMAKE_CURRENT_BINARY_DIR}/junit-platform-console-standalone-${JUNIT_VERSION}.jar)
   set(JUNIT_SHA256 beab16fb1a3e7d474e5831a9d6411f31c2e6f58b3b3330e4fd6dd84a296211fb)
-  # Maven Central sometimes answers with an HTTP error, so try again a few times.
-  foreach(attempt RANGE 1 5)
-    file(DOWNLOAD
-      https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/${JUNIT_VERSION}/junit-platform-console-standalone-${JUNIT_VERSION}.jar
-      ${JUNIT_JAR}
+  # Maven Central sometimes answers with an HTTP error, so try again, a little
+  # longer each time, and with its other addresses. The hash is checked
+  # whichever address the file comes from.
+  set(JUNIT_PATH org/junit/platform/junit-platform-console-standalone/${JUNIT_VERSION}/junit-platform-console-standalone-${JUNIT_VERSION}.jar)
+  set(JUNIT_MIRRORS
+    https://repo1.maven.org/maven2
+    https://repo.maven.apache.org/maven2
+    https://maven-central.storage-download.googleapis.com/maven2)
+  list(LENGTH JUNIT_MIRRORS JUNIT_MIRROR_COUNT)
+  set(JUNIT_ATTEMPTS 6)
+  foreach(attempt RANGE 1 ${JUNIT_ATTEMPTS})
+    math(EXPR mirror "(${attempt} - 1) % ${JUNIT_MIRROR_COUNT}")
+    list(GET JUNIT_MIRRORS ${mirror} JUNIT_MIRROR)
+    file(DOWNLOAD ${JUNIT_MIRROR}/${JUNIT_PATH} ${JUNIT_JAR}
       EXPECTED_HASH SHA256=${JUNIT_SHA256}
       STATUS JUNIT_STATUS)
     list(GET JUNIT_STATUS 0 JUNIT_CODE)
     if (JUNIT_CODE EQUAL 0)
       break()
     endif()
-    message(STATUS "Download of JUnit failed (attempt ${attempt} of 5): ${JUNIT_STATUS}")
+    message(STATUS "Download of JUnit from ${JUNIT_MIRROR} failed (attempt ${attempt} of ${JUNIT_ATTEMPTS}): ${JUNIT_STATUS}")
     file(REMOVE ${JUNIT_JAR})
-    if (attempt LESS 5)
-      execute_process(COMMAND ${CMAKE_COMMAND} -E sleep 5)
+    if (attempt LESS ${JUNIT_ATTEMPTS})
+      math(EXPR wait "5 * ${attempt}")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E sleep ${wait})
     endif()
   endforeach()
   if (NOT JUNIT_CODE EQUAL 0)
