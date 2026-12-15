@@ -21,14 +21,12 @@
   <ItemGroup>
     <ClCompile Include="..\..\..\..\common\jni\CDwpJNIRegistry.cpp" />
     <ClCompile Include="..\..\..\..\common\jni\CDwpReader.cpp" />
-    <ClCompile Include="..\..\..\..\common\jni\CDwpReaderCache.cpp" />
     <ClCompile Include="..\..\..\..\common\jni\CDwpTableBuilder.cpp" />
     <ClCompile Include="..\..\..\..\common\jni\DwpReader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\..\..\common\jni\CDwpJNIRegistry.h" />
     <ClInclude Include="..\..\..\..\common\jni\CDwpReader.h" />
-    <ClInclude Include="..\..\..\..\common\jni\CDwpReaderCache.h" />
     <ClInclude Include="..\..\..\..\common\jni\CDwpTableBuilder.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

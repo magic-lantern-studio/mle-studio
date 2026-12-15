@@ -156,10 +156,14 @@ MlBoolean CDwpReader::getContents(char **buffer, int *size)
     if (out != NULL)
 	{
         out->setBuffer(*buffer,bufferSize);
-		if (m_root->write(out) == 0)
-			status = TRUE;
-		else
-			status = FALSE;
+		// Write the items, not the root that holds them: written out, the
+		// root is an "Item" that cannot be read back.
+		status = TRUE;
+		for (MleDwpItem *item = m_root->getFirstChild(); item != NULL; item = item->getNext())
+		{
+			if (item->write(out) != 0)
+				status = FALSE;
+		}
 	}
 
 	// Get the actual buffer size. The size may be smaller than the inital size we

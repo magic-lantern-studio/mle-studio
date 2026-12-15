@@ -84,7 +84,6 @@ set(COMMON ${CMAKE_CURRENT_SOURCE_DIR}/../../common)
 
 add_library(DwpReader SHARED
   ${COMMON}/jni/CDwpJNIRegistry.cpp
-  ${COMMON}/jni/CDwpReaderCache.cpp
   ${COMMON}/jni/CDwpTableBuilder.cpp
   ${COMMON}/jni/CDwpReader.cpp
   ${COMMON}/jni/DwpReader.cpp)

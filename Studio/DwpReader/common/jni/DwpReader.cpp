@@ -37,6 +37,10 @@
 #include <windows.h>
 #endif /* WIN32 */
 
+// Include system header files.
+#include <string>
+#include <vector>
+
 // Include JNI header files.
 #include <jni.h>
 #include "com_wizzer_mle_studio_dwp_DwpReader.h"
@@ -50,7 +54,7 @@
 #include "mle/DwpInput.h"
 
 // Include Reader header files.
-#include "CDwpReaderCache.h"
+#include "CDwpReader.h"
 #include "CDwpTableBuilder.h"
 
 
@@ -70,6 +74,26 @@ static void initDwp()
 }
 
 
+// Get a Java string as UTF-8. JNI's own conversion gives "modified" UTF-8,
+// which does not name files with characters outside the basic plane.
+static bool getUtf8(JNIEnv *env, jstring str, std::string &result)
+{
+	jclass stringClass = (*env).GetObjectClass(str);
+	jmethodID getBytes = (*env).GetMethodID(stringClass, "getBytes", "(Ljava/lang/String;)[B");
+	if (getBytes == NULL)
+		return false;
+	jstring charset = (*env).NewStringUTF("UTF-8");
+	if (charset == NULL)
+		return false;
+	jbyteArray bytes = (jbyteArray) (*env).CallObjectMethod(str, getBytes, charset);
+	if ((*env).ExceptionCheck())
+		return false;
+	result.resize((*env).GetArrayLength(bytes));
+	(*env).GetByteArrayRegion(bytes, 0, (jsize) result.size(), (jbyte *) &result[0]);
+	return true;
+}
+
+
 /*
  * Class:     com_wizzer_mle_studio_dwp_DwpReader
  * Method:    buildTableFromNativeDwp
@@ -80,56 +104,27 @@ Java_com_wizzer_mle_studio_dwp_DwpReader_buildTableFromNativeDwp(JNIEnv *env, jo
 {
 	jobject dwpTable = NULL;
 
-	// Allocate space for the DWP filename.
-	int len = (*env).GetStringUTFLength(filename);
-	char *dwpFilename = (char *) mlMalloc(len + 1);
-
 	// Retrieve the filename.
-	if (dwpFilename != NULL)
-	{
-	    (*env).GetStringUTFRegion(filename, 0, len, dwpFilename);
-		dwpFilename[len] = '\0';
-	} else
-	{
-		// OutOfMemoryError already thrown, just return NULL.
+	std::string dwpFilename;
+	if ((filename == NULL) || ! getUtf8(env, filename, dwpFilename))
 		return NULL;
-	}
-
-	// Check to see if the file reader has been cached.
-	CDwpReaderCache *theCache = CDwpReaderCache::getInstance();
-	CDwpReader *reader = theCache->find(dwpFilename);
-	if (reader == NULL)
-	{
-    	// Create a new reader if necessary.
-		reader = new CDwpReader();
-		reader->setFilename(dwpFilename);
-
-	    // Add the reader to the cache.
-		theCache->add(dwpFilename,reader);
-	}
 
 	// Initialize the Digital Workprint API.
 	initDwp();
 
-	// Read the Digital Workprint. Always attempt to get a cached
-	// DWP.
-	MlBoolean status = reader->read(FALSE);
-	if (status)
+	// Read the Digital Workprint.
+	CDwpReader reader;
+	reader.setFilename(&dwpFilename[0]);
+	if (reader.read(FALSE))
 	{
 		// Generate a DwpTable to return to the calling Java class.
-		CDwpTableBuilder *builder = new CDwpTableBuilder(env,reader->getRoot());
-        dwpTable = builder->run();
-	} else
-	{
-		// Unable to read the specified name, clean up.
-		theCache->remove(dwpFilename);
-		delete reader;
+		CDwpTableBuilder *builder = new CDwpTableBuilder(env,reader.getRoot());
+		dwpTable = builder->run();
 	}
 
 	// Clean up.
 	fflush(stdout);
 	fflush(stderr);
-	mlFree(dwpFilename);
 
 	return dwpTable;
 }
@@ -143,72 +138,36 @@ JNIEXPORT jbyteArray JNICALL
 Java_com_wizzer_mle_studio_dwp_DwpReader_buildArrayFromNativeDwp(JNIEnv *env, jobject obj, jstring filename)
 {
 	jbyteArray retValue = NULL;
-	char *buffer = NULL;
-	int size = 0;
-
-	// Allocate space for the DWP filename.
-	int len = (*env).GetStringUTFLength(filename);
-	char *dwpFilename = (char *) mlMalloc(len + 1);
 
 	// Retrieve the filename.
-	if (dwpFilename != NULL)
-	{
-	    (*env).GetStringUTFRegion(filename, 0, len, dwpFilename);
-		dwpFilename[len] = '\0';
-	} else
-	{
-		// OutOfMemoryError already thrown, just return NULL.
-		return retValue;
-	}
-
-	// Check to see if the file reader has been cached.
-	CDwpReaderCache *theCache = CDwpReaderCache::getInstance();
-	CDwpReader *reader = theCache->find(dwpFilename);
-	if (reader == NULL)
-	{
-    	// Create a new reader if necessary.
-		reader = new CDwpReader();
-		reader->setFilename(dwpFilename);
-
-	    // Add the reader to the cache.
-		theCache->add(dwpFilename,reader);
-	}
+	std::string dwpFilename;
+	if ((filename == NULL) || ! getUtf8(env, filename, dwpFilename))
+		return NULL;
 
 	// Initialize the Digital Workprint API.
 	initDwp();
 
-	// Read the Digital Workprint. Always attempt to get a cached
-	// DWP.
-	MlBoolean status = reader->read(FALSE);
-	if (status)
+	// Read the Digital Workprint.
+	CDwpReader reader;
+	reader.setFilename(&dwpFilename[0]);
+	if (reader.read(FALSE))
 	{
 		// Retrieve the contents of the Digital Workprint into a buffer.
-		if (reader->getContents(&buffer, &size))
+		char *buffer = NULL;
+		int size = 0;
+		if (reader.getContents(&buffer, &size))
 		{
 			retValue = (*env).NewByteArray(size);
-			if (retValue == NULL)
-			{
-				retValue = NULL; /* exception thrown */
-			} else
-			{
+			// NULL means that an exception was thrown.
+			if (retValue != NULL)
 				(*env).SetByteArrayRegion(retValue,0,size,(jbyte *)buffer);
-			}
-
-		} else
-			retValue = NULL;
-	} else
-	{
-		// Unable to read the specified name, clean up.
+		}
 		mlFree(buffer);
-		theCache->remove(dwpFilename);
-		delete reader;
 	}
 
 	// Clean up.
 	fflush(stdout);
 	fflush(stderr);
-	mlFree(buffer);
-	mlFree(dwpFilename);
 
 	return retValue;
 }
@@ -221,42 +180,27 @@ Java_com_wizzer_mle_studio_dwp_DwpReader_buildArrayFromNativeDwp(JNIEnv *env, jo
 JNIEXPORT jobject JNICALL
 Java_com_wizzer_mle_studio_dwp_DwpReader_buildTableFromNativeData(JNIEnv *env, jobject obj, jbyteArray data)
 {
-    jobject dwpTable = NULL;
+	jobject dwpTable = NULL;
 
-	// Get the number of bytes in the array.
-	jsize numBytes = (*env).GetArrayLength(data);
-
-	// Get a pointer to the array.
-	jbyte *bytes = (*env).GetByteArrayElements(data,NULL);
-	if (bytes != NULL)
-	{
-		bytes[numBytes] = 0;
-
-		// Create a new reader if necessary.
-		CDwpReader *reader = new CDwpReader();
-		reader->setBuffer((char *)bytes);
-
-		// Initialize the Digital Workprint API.
-		initDwp();
-
-		// Read the Digital Workprint. Always attempt to get a cached
-		// DWP.
-		MlBoolean status = reader->read(FALSE);
-		if (status)
-		{
-			// Generate a DwpTable to return to the calling Java class.
-			CDwpTableBuilder *builder = new CDwpTableBuilder(env,reader->getRoot());
-			dwpTable = builder->run();
-		} else
-		{
-			// Unable to read the specified name, clean up.
-			delete reader;
-		}
-
-	} else
-	{
-		// OutOfMemoryError already thrown, just return NULL.
+	if (data == NULL)
 		return NULL;
+
+	// Copy the array, with room for the terminator that the parser needs.
+	jsize numBytes = (*env).GetArrayLength(data);
+	std::vector<char> buffer(numBytes + 1, '\0');
+	(*env).GetByteArrayRegion(data, 0, numBytes, (jbyte *) buffer.data());
+
+	// Initialize the Digital Workprint API.
+	initDwp();
+
+	// Read the Digital Workprint.
+	CDwpReader reader;
+	reader.setBuffer(buffer.data());
+	if (reader.read(FALSE))
+	{
+		// Generate a DwpTable to return to the calling Java class.
+		CDwpTableBuilder *builder = new CDwpTableBuilder(env,reader.getRoot());
+		dwpTable = builder->run();
 	}
 
 	// Clean up.

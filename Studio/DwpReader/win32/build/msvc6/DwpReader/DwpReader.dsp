@@ -112,10 +112,6 @@ SOURCE=..\..\..\JavaDwp\DwpReader\CDwpReader.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\..\JavaDwp\DwpReader\CDwpReaderCache.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\..\JavaDwp\DwpReader\CDwpTableBuilder.cpp
 # End Source File
 # Begin Source File
@@ -133,10 +129,6 @@ SOURCE=..\..\..\JavaDwp\DwpReader\CDwpJNIRegistry.h
 # Begin Source File
 
 SOURCE=..\..\..\JavaDwp\DwpReader\CDwpReader.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\JavaDwp\DwpReader\CDwpReaderCache.h
 # End Source File
 # Begin Source File
 

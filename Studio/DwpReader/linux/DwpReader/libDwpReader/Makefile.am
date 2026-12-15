@@ -10,7 +10,6 @@ lib_LTLIBRARIES = libDwpReader.la
 # Sources for libDwpReader
 libDwpReader_la_SOURCES = \
     $(top_srcdir)/../../common/jni/CDwpJNIRegistry.cpp \
-    $(top_srcdir)/../../common/jni/CDwpReaderCache.cpp \
     $(top_srcdir)/../../common/jni/CDwpTableBuilder.cpp \
     $(top_srcdir)/../../common/jni/CDwpReader.cpp \
     $(top_srcdir)/../../common/jni/DwpReader.cpp

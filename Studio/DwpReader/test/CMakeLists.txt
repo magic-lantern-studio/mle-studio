@@ -95,6 +95,13 @@ foreach(method
     loadsAndFindsAllThreeMethods
     readsAWorkprintToBytes
     theBytesReadBackToTheSameItems
+    eachFileGivesItsOwnContents
+    aChangedFileIsReadAgain
+    nullGivesNull
+    anyFilenameIsRead
+    aLongPathIsRead
+    dumpOfAReaderMadeFromBytesIsRefused
+    dataEndingWithAnItemIsReadAndLeftUnchanged
     aMissingFileGivesNull
     anEmptyFileGivesNull
     aFileThatIsNotAWorkprintGivesNull
@@ -109,12 +116,13 @@ foreach(method
         --class-path ${TESTS_JAR}
         --select-method "com.wizzer.mle.studio.dwp.DwpReaderTest#${method}")
     set_tests_properties(${name} PROPERTIES
-      FAIL_REGULAR_EXPRESSION "FATAL ERROR in native")
+      FAIL_REGULAR_EXPRESSION "FATAL ERROR in native"
+      # So that Java can name files with any characters.
+      ENVIRONMENT LC_ALL=C.UTF-8)
   endforeach()
 endforeach()
 
-# Tests of defects that are not yet fixed. Remove a name when its defect is.
-set_tests_properties(
-  theBytesReadBackToTheSameItems
-  theBytesReadBackToTheSameItems-Xcheck:jni
-  PROPERTIES WILL_FAIL TRUE)
+# Finding F11 of the test plan: MleLinuxPath in mle-core-util overflows on a
+# path of 260 bytes or more. Remove this when that is fixed.
+set_tests_properties(aLongPathIsRead aLongPathIsRead-Xcheck:jni
+  PROPERTIES DISABLED TRUE)
