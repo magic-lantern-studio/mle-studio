@@ -12,6 +12,7 @@ on:
 
 env:
   MLE_ROOT: ${{ github.workspace }}/MagicLantern
+  MLE_HOME: ${{ github.workspace }}
 
 jobs:
   unit-tests:
