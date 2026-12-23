@@ -55,6 +55,12 @@ else()
   message(STATUS "Using " $ENV{MLE_ROOT})
 endif()
 
+# The install_plugin target copies the library under MLE_HOME.
+if (NOT DEFINED ENV{MLE_HOME} OR "$ENV{MLE_HOME}" STREQUAL "")
+  message(FATAL_ERROR "MLE_HOME is not set. Set it and configure again.")
+endif()
+message(STATUS "MLE_HOME=" $ENV{MLE_HOME})
+
 # Install into MLE_ROOT unless a prefix is given.
 if (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
   set(CMAKE_INSTALL_PREFIX $ENV{MLE_ROOT} CACHE PATH "Install prefix" FORCE)
