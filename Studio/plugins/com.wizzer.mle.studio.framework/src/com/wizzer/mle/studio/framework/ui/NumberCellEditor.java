@@ -185,7 +185,7 @@ public class NumberCellEditor extends AttributeCellEditor
 	public Object doGetValue()
 	{
 		// Return the attribute's value.
-		return new Long(m_attribute.getValue());
+		return Long.valueOf(m_attribute.getValue());
 	}
 
 	/**
@@ -276,7 +276,7 @@ public class NumberCellEditor extends AttributeCellEditor
         
 		if (m_attribute.getValue() > m_max)
 		{
-			m_attribute.setValue(new Long(m_max));
+			m_attribute.setValue(Long.valueOf(m_max));
 		}
 		this.setAttribute(m_attribute);
 
