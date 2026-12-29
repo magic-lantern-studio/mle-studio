@@ -32,7 +32,6 @@
 package com.wizzer.mle.studio.dwp;
 
 // Import standard Java packages
-import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 
@@ -226,12 +225,9 @@ public class DwpPlugin extends AbstractUIPlugin
 	 */
 	public ImageDescriptor getImageDescriptor(String name)
 	{
-		try {
-			URL url= new URL(getBundle().getEntry("/"), name);
-			return ImageDescriptor.createFromURL(url);
-		} catch (MalformedURLException e) {
-			return ImageDescriptor.getMissingImageDescriptor();
-		}
+		// A missing entry gives a null URL, which gives the missing image descriptor.
+		URL url = getBundle().getEntry(name);
+		return ImageDescriptor.createFromURL(url);
 	}
 
 	/**
