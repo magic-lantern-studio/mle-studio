@@ -57,7 +57,7 @@ class DwpExportOperation implements IRunnableWithProgress
 	private IPath m_path;
 	private IProgressMonitor m_monitor;
 	private DwpExporter m_exporter = new DwpExporter();
-	private List m_resourcesToExport;
+	private List<?> m_resourcesToExport;
 	private IOverwriteQuery m_overwriteCallback;
 	private IResource m_resource;
 	private List<IStatus> m_errorTable = new ArrayList<IStatus>(1);
@@ -79,14 +79,14 @@ class DwpExportOperation implements IRunnableWithProgress
 	 *  export specific resources without a common parent resource
 	 */
 	public DwpExportOperation(
-		List resources,
+		List<?> resources,
 		String destinationPath,
 		IOverwriteQuery overwriteImplementor)
 	{
 		super();
 
 		// Eliminate redundancies in list of resources being exported.
-		Iterator elementsEnum = resources.iterator();
+		Iterator<?> elementsEnum = resources.iterator();
 		while (elementsEnum.hasNext())
 		{
 			IResource currentResource = (IResource) elementsEnum.next();
@@ -121,7 +121,7 @@ class DwpExportOperation implements IRunnableWithProgress
 	 */
 	public DwpExportOperation(
 		IResource res,
-		List resources,
+		List<?> resources,
 		String destinationPath,
 		IOverwriteQuery overwriteImplementor)
 	{
@@ -171,7 +171,7 @@ class DwpExportOperation implements IRunnableWithProgress
 	protected int countSelectedResources() throws CoreException
 	{
 		int result = 0;
-		Iterator resources = m_resourcesToExport.iterator();
+		Iterator<?> resources = m_resourcesToExport.iterator();
 
 		while (resources.hasNext())
 			result += countChildrenOf((IResource) resources.next());
@@ -359,7 +359,7 @@ class DwpExportOperation implements IRunnableWithProgress
 	 */
 	protected void exportSpecifiedResources() throws InterruptedException
 	{
-		Iterator resources = m_resourcesToExport.iterator();
+		Iterator<?> resources = m_resourcesToExport.iterator();
 		IPath initPath = (IPath) m_path.clone();
 
 		while (resources.hasNext())
@@ -450,7 +450,7 @@ class DwpExportOperation implements IRunnableWithProgress
 	 * of one or more members of the passed resources collection.
 	 * If it isn't, then <b>false</b> will be returned.
 	 */
-	protected boolean isDescendent(List resources, IResource child)
+	protected boolean isDescendent(List<?> resources, IResource child)
 	{
 		if (child.getType() == IResource.PROJECT)
 			return false;

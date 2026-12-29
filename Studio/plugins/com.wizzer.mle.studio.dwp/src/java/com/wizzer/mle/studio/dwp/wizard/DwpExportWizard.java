@@ -108,7 +108,7 @@ public class DwpExportWizard extends Wizard implements IExportWizard
     public void init(IWorkbench workbench, IStructuredSelection selection)
     {
     	m_selection = selection;
-    	List selectedResources = IDE.computeSelectedResources(selection);
+    	List<IResource> selectedResources = IDE.computeSelectedResources(selection);
     	if (! selectedResources.isEmpty())
     	{
     		m_selection = new StructuredSelection(selectedResources);

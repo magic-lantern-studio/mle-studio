@@ -441,7 +441,7 @@ public class DwpExportWizardPage extends WizardExportResourcesPage implements Li
 		if (! ensureTargetIsValid(new File(getDestinationValue())))
 			return false;
 
-		List resourcesToExport = getWhiteCheckedResources();
+		List<?> resourcesToExport = getWhiteCheckedResources();
 
 		// Save dirty editors if possible but do not stop if not all are saved
 		saveDirtyEditors();
