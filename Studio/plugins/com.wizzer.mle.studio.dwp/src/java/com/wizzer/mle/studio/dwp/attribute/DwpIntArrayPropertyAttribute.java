@@ -79,7 +79,7 @@ public class DwpIntArrayPropertyAttribute extends DwpPropertyAttribute
 	 */
 	protected Object loadValue(String valueStr)
 	{
-		Vector values = new Vector();
+		Vector<String> values = new Vector<String>();
 	    String[] tokens = valueStr.split(" ");
 		for (int i = 0; i < tokens.length; i++)
 		{
@@ -92,9 +92,9 @@ public class DwpIntArrayPropertyAttribute extends DwpPropertyAttribute
 		Integer[] value = new Integer[values.size()];
 		for (int i = 0; i < values.size(); i++)
 		{
-		    String intValue = (String)values.elementAt(i);
+		    String intValue = values.elementAt(i);
 		    intValue = intValue.trim();
-			value[i] = new Integer(intValue);
+			value[i] = Integer.valueOf(intValue);
 		}
 		return value;
 	}
