@@ -104,7 +104,7 @@ public abstract class DwpItemAttribute extends Attribute implements IAdaptable
 	public static final String TYPE_DWP_PACKAGE         = "com.wizzer.mle.studio.dwp.attribute.PACKAGE";
 
 	// Collection of DWP tags.
-	protected Vector m_tags = new Vector();
+	protected Vector<String> m_tags = new Vector<String>();
 	
 	// The property source.
 	private DwpItemAttributePropertySource m_attrPropertySource = null;
@@ -233,7 +233,7 @@ public abstract class DwpItemAttribute extends Attribute implements IAdaptable
     * The returned Enumeration object will generate all items in this vector of tags.
     * The first item generated is the item at index 0, then the item at index 1, and so on. 
     */
-   public Enumeration getTags()
+   public Enumeration<String> getTags()
    {
        return m_tags.elements();
    }
@@ -264,7 +264,7 @@ public abstract class DwpItemAttribute extends Attribute implements IAdaptable
 	{
 	    for (int i = 0; i < m_tags.size(); i++)
 	    {
-	        String tag = (String)m_tags.elementAt(i);
+	        String tag = m_tags.elementAt(i);
 	        attr.addTag(new String(tag));
 	    }
 	}
@@ -282,7 +282,7 @@ public abstract class DwpItemAttribute extends Attribute implements IAdaptable
 	    
 	    for (int i = 0; i < m_tags.size(); i++)
 	    {
-	        String tag = "+" + (String)m_tags.elementAt(i) + " ";
+	        String tag = "+" + m_tags.elementAt(i) + " ";
 	        buffer.append(tag);
 	    }
 	    

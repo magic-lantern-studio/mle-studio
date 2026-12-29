@@ -57,7 +57,7 @@ public class DwpItemAttributePropertySource implements IPropertySource
 	// The property descriptors.
 	private IPropertyDescriptor[] m_propertyDescriptors;
 	// The default values for the tags.
-	private Vector m_defTags = new Vector();
+	private Vector<String> m_defTags = new Vector<String>();
 
 	/**
 	 * A constructor that specifies an associated attribute.
@@ -65,13 +65,13 @@ public class DwpItemAttributePropertySource implements IPropertySource
 	 * @param attr The associated <code>DwpItemAttribute</code>.
 	 * @param defTags The default collection of tags.
 	 */
-    public DwpItemAttributePropertySource(DwpItemAttribute attr, Vector defTags)
+    public DwpItemAttributePropertySource(DwpItemAttribute attr, Vector<String> defTags)
     {
         super();
         m_attr = attr;
         for (int i = 0; i < defTags.size(); i++)
         {
-            String tag = (String)defTags.elementAt(i);
+            String tag = defTags.elementAt(i);
             m_defTags.add(new String(tag));
         }
     }
@@ -125,7 +125,7 @@ public class DwpItemAttributePropertySource implements IPropertySource
      */
     public IPropertyDescriptor[] getPropertyDescriptors()
     {
-        Vector descriptors = new Vector();
+        Vector<IPropertyDescriptor> descriptors = new Vector<IPropertyDescriptor>();
         
 		// Initialize the descriptor array if necessary. The descriptors will
         // also be re-calculated if tags have been added or removed from the
@@ -140,10 +140,10 @@ public class DwpItemAttributePropertySource implements IPropertySource
 		    
 		    // Process tags.
 		    int count = 0;
-		    Enumeration tags = m_attr.getTags();
+		    Enumeration<String> tags = m_attr.getTags();
 		    while (tags.hasMoreElements())
 		    {
-		        String tag = (String)tags.nextElement();
+		        String tag = tags.nextElement();
 		        
 		        PropertyDescriptor tagDescriptor =
 		            new DwpItemTagsPropertyDescriptor(PROPERTY_TAGS + "_" + count,
@@ -163,7 +163,7 @@ public class DwpItemAttributePropertySource implements IPropertySource
 		    if (! descriptors.isEmpty())
 		    {
 		        for (int i = 0; i < descriptors.size(); i++)
-		            m_propertyDescriptors[i+1] = (IPropertyDescriptor)descriptors.elementAt(i);
+		            m_propertyDescriptors[i+1] = descriptors.elementAt(i);
 		    }
 		}
 		
@@ -223,7 +223,7 @@ public class DwpItemAttributePropertySource implements IPropertySource
         if (id.toString().regionMatches(0,PROPERTY_TAGS,0,PROPERTY_TAGS.length()))
         {
             int index = getTagIndex(id.toString());
-            String defValue = (String)m_defTags.elementAt(index);
+            String defValue = m_defTags.elementAt(index);
             String curValue = (String)getPropertyValue(id);
             return !curValue.equals(defValue);
         }
@@ -246,7 +246,7 @@ public class DwpItemAttributePropertySource implements IPropertySource
         if (id.toString().regionMatches(0,PROPERTY_TAGS,0,PROPERTY_TAGS.length()))
         {
             int index = getTagIndex(id.toString());
-            m_attr.updateTag(index,(String)m_defTags.elementAt(index));
+            m_attr.updateTag(index,m_defTags.elementAt(index));
         }
     }
 
