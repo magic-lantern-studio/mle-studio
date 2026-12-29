@@ -467,10 +467,10 @@ public class StringUtils
   {
       StringTokenizer st = new StringTokenizer(aLine, delimiter, true);
      // System.out.println("GuideDataRecord: size:"+st.countTokens()+" delimiter:<"+delimiter+">");
-      Vector rc = new Vector();
+      Vector<String> rc = new Vector<String>();
       String lastToken = delimiter;
       while(st.hasMoreTokens()){
-          String aToken = (String)st.nextToken();
+          String aToken = st.nextToken();
           if(aToken == null) rc.addElement("");
           else if(aToken.equals(delimiter)){
             if(lastToken.equals(delimiter))
@@ -481,7 +481,7 @@ public class StringUtils
           lastToken = aToken;
           // System.out.println("A Token: "+rc[count]);
       }
-      return (String[]) rc.toArray(new String[rc.size()]);
+      return rc.toArray(new String[rc.size()]);
   }
 
 }

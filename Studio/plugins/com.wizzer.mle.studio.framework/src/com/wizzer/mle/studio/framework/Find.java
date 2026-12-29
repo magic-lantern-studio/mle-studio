@@ -40,7 +40,7 @@ public class Find
     /** The find filter. */
     protected FindFilter m_filter = null;
     /** The registry of callbacks. */
-    protected Vector m_registry = new Vector();
+    protected Vector<IFindListener> m_registry = new Vector<IFindListener>();
 
     // Hide the default constructor.
     private Find() {}
@@ -128,7 +128,7 @@ public class Find
     {
         for (int i = 0; i < m_registry.size(); i++)
         {
-            IFindListener listener = (IFindListener)m_registry.get(i);
+            IFindListener listener = m_registry.get(i);
             listener.handleEvent(event);
         }
     }
