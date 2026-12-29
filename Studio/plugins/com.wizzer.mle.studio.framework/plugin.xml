@@ -19,7 +19,7 @@
          id="com.wizzer.mle.studio.framework.ui.NumberCellEditorFactory"
          name="Number Attribute Cell Editor Factory"
          class="com.wizzer.mle.studio.framework.ui.NumberCellEditorFactory"
-         type="com.wizzer.mle.studio.framework.attribute.NUMBER"/>
+         type="com.wizzer.mle.studio.framework.attribute.INTEGER"/>
       <attrCellEditorFactory
          id="com.wizzer.mle.studio.framework.ui.ChoiceCellEditorFactory"
          name="Choice Attribute Cell Editor Factory"
