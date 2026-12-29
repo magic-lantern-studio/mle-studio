@@ -58,6 +58,7 @@ import java.util.Vector;
 import junit.framework.TestCase;
 
 // Import Wizzer Works Framework packages.
+import com.wizzer.mle.studio.framework.attribute.Attribute;
 import com.wizzer.mle.studio.framework.domain.TableIterator;
 
 // Import Digital Workprint packages.
@@ -172,7 +173,7 @@ public class DwpMediaRefTest extends TestCase
 			System.out.println("Testing generated DWP domain table contents.");
 
 			// Look for MediaRef items.
-			Vector attrs = iter.findAttributes("MediaRef",table.getTopAttribute());
+			Vector<Attribute> attrs = iter.findAttributes("MediaRef",table.getTopAttribute());
 			TestCase.assertEquals(1,attrs.size());
 			DwpMediaRefAttribute mrefProperty = (DwpMediaRefAttribute) attrs.elementAt(0);
 			TestCase.assertEquals("MediaRef movie MyHomeMovies",mrefProperty.toString());

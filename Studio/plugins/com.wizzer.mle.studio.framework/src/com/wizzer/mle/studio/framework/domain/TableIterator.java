@@ -125,11 +125,11 @@ public class TableIterator
 	 * <code>Attribute</code>s that match the specified name throughout the
 	 * <code>Attribute</code> tree hierarchy.
 	 */
-	public Vector findAttributes(String name, Attribute node)
+	public Vector<Attribute> findAttributes(String name, Attribute node)
 	{
 		Attribute attr = null;
 		Attribute[] children;
-		Vector foundAttr = new Vector();
+		Vector<Attribute> foundAttr = new Vector<Attribute>();
 		
 		// Start from the top of the Attribute tree if node is <b>null</b>.
 		if (node == null)
@@ -143,7 +143,7 @@ public class TableIterator
 		for (int i = 0; i < node.getChildCount(); i++)
 		{
 			Attribute childNode = node.getChild(i);
-			Vector attrs = findAttributes(name,childNode);
+			Vector<Attribute> attrs = findAttributes(name,childNode);
 			
 			// Add the children nodes that were found.
 			if (attrs.size() > 0)

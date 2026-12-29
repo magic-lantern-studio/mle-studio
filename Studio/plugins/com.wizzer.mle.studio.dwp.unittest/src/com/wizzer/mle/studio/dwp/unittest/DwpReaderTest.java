@@ -36,6 +36,7 @@ import java.util.Vector;
 import junit.framework.TestCase;
 
 // Import Wizzer Works Framework packages.
+import com.wizzer.mle.studio.framework.attribute.Attribute;
 import com.wizzer.mle.studio.framework.domain.TableIterator;
 
 // Import Digital Workprint packages.
@@ -191,7 +192,7 @@ public class DwpReaderTest extends TestCase
 			TestCase.assertEquals("asdf.dwp", includeAttr.getStringValue());
 			
 			// Look for HeaderFile items.
-			Vector attrs = iter.findAttributes("HeaderFile",table.getTopAttribute());
+			Vector<Attribute> attrs = iter.findAttributes("HeaderFile",table.getTopAttribute());
 			TestCase.assertEquals(2,attrs.size());
 			DwpHeaderFileAttribute headerFileAttr = (DwpHeaderFileAttribute) attrs.elementAt(0);
 			TestCase.assertEquals("HeaderFile MyActor.h", headerFileAttr.toString());
