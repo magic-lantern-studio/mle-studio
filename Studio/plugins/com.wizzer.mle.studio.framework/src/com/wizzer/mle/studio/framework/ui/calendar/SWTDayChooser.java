@@ -246,7 +246,7 @@ public class SWTDayChooser extends Composite implements MouseListener {
         if (event.button == 1) { //left click
             CLabel label = (CLabel) event.widget;
             String buttonText = label.getText();
-            int day = new Integer(buttonText).intValue();
+            int day = Integer.parseInt(buttonText);
             setDay(day);
         }
     }
