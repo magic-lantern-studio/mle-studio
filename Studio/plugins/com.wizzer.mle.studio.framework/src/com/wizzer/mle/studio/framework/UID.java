@@ -94,7 +94,7 @@ public class UID
 			    m_prng = SecureRandom.getInstance("SHA1PRNG");
 
 			// Generate a random number.
-			String randomNum = new Integer( m_prng.nextInt() ).toString();
+			String randomNum = Integer.toString( m_prng.nextInt() );
 
 			// Get its digest.
 			MessageDigest sha = MessageDigest.getInstance("SHA-1");
