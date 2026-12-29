@@ -34,7 +34,6 @@ package com.wizzer.mle.studio.dwp.wizard;
 // Import standard Java classes.
 import java.util.List;
 import java.net.URL;
-import java.net.MalformedURLException;
 
 // Import Eclipse classes.
 import org.eclipse.core.resources.IResource;
@@ -144,15 +143,9 @@ public class DwpExportWizard extends Wizard implements IExportWizard
     private ImageDescriptor getImageDescriptor(String relativePath)
     {
     	String iconPath = "icons/full/";	
-    	try
-    	{
-    		URL url = new URL(DwpPlugin.getDefault().getBundle().getEntry("/"), iconPath + relativePath);
-    		return ImageDescriptor.createFromURL(url);
-    	} catch (MalformedURLException ex)
-    	{
-    		// Should not happen.
-    		return null;
-    	}
+    	// A missing entry gives a null URL, which gives the missing image descriptor.
+    	URL url = DwpPlugin.getDefault().getBundle().getEntry(iconPath + relativePath);
+    	return ImageDescriptor.createFromURL(url);
     }
 
     /**
