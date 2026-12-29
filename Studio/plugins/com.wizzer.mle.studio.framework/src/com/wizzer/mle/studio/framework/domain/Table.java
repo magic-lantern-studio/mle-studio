@@ -498,10 +498,10 @@ public abstract class Table extends Observable implements Observer
      * 
      * @return The transmission vector is returned.
      */
-    public Vector createTransmissionVector()
+    public Vector<Object> createTransmissionVector()
     {
         // This is pretty bogus: it'll typically be overridden.
-        return new Vector();
+        return new Vector<Object>();
     }
 
     /**
