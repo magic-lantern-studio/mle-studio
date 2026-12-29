@@ -52,7 +52,7 @@ public class DwpTableHandlerFactory implements IDwpTableHandlerFactory
 	// The Digital Workprint factory and table registry manager.
 	static private DwpTableHandlerFactory m_profile = null;
 	// The table registry.
-	static private Hashtable m_registry = new Hashtable();
+	static private Hashtable<String, IDwpTableHandler> m_registry = new Hashtable<String, IDwpTableHandler>();
 	
 	/**
 	 * Get the singleton instance.
@@ -161,6 +161,6 @@ public class DwpTableHandlerFactory implements IDwpTableHandlerFactory
 	public boolean isRegistered(IDwpTableHandler table)
 	{
 		String key = table.getID();
-		return m_registry.contains(key);
+		return m_registry.containsKey(key);
 	}
 }
