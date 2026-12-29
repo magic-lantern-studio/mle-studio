@@ -1,5 +1,5 @@
 /*
- * DwpLaunchEditorAction.java
+ * DwpLaunchEditorHandler.java
  */
 
 // COPYRIGHT_BEGIN
@@ -31,27 +31,28 @@
 // Declare package.
 package com.wizzer.mle.studio.dwp.action;
 
-// Import standaard Java packages.
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+// Import standard Java packages.
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 // Import Eclipse packages.
-import org.eclipse.jface.action.IAction;
-import org.eclipse.jface.viewers.ISelection;
-import org.eclipse.jface.viewers.IStructuredSelection;
-import org.eclipse.ui.IObjectActionDelegate;
-import org.eclipse.ui.IWorkbenchPart;
-import org.eclipse.ui.IEditorPart;
-import org.eclipse.ui.PartInitException;
-import org.eclipse.core.runtime.CoreException;
-import org.eclipse.core.resources.IResource;
+import org.eclipse.core.commands.AbstractHandler;
+import org.eclipse.core.commands.ExecutionEvent;
+import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IResource;
+import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.QualifiedName;
+import org.eclipse.jface.viewers.ISelection;
+import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.PartInitException;
+import org.eclipse.ui.handlers.HandlerUtil;
 import org.eclipse.ui.ide.IDE;
 
 // Import Digital Workprint packages.
@@ -62,84 +63,57 @@ import com.wizzer.mle.studio.dwp.editor.DwpTableEditor;
 import com.wizzer.mle.studio.dwp.editor.IDwpResource;
 
 /**
- * This class is an object action that is contributed into a popup menu for a view or editor.
- * It implements <code>IObjectActionDelegate</code> and is used to launch the Auetur
- * Magic Lantern DWP editors.
+ * This class is a command handler that is contributed into a popup menu for
+ * Digital Workprint files. It is used to launch the Magic Lantern DWP editors.
  * <p>
  * The Magic Lantern DWP editors include:
  * <ul>
  * <li>Digital Workprint Table Editor</li>
  * </ul>
+ * </p>
  * 
  * @author Mark S. Millard
  */
-public class DwpLaunchEditorAction implements IObjectActionDelegate
+public class DwpLaunchEditorHandler extends AbstractHandler
 {
 	// The magic indicating whether a file is an ASCII DWP or not.
 	private static String DWP_HEADER_MAGIC = "#DWP 1.0 ascii";
-	
-	// The current Workbench part.
-	private IWorkbenchPart m_currentPart = null;
-	// The selected files.
-	private IFile[] m_selectedFiles = null;
-	
+
 	/**
 	 * The default constructor.
 	 */
-	public DwpLaunchEditorAction()
+	public DwpLaunchEditorHandler()
 	{
 		super();
 	}
 
 	/**
-	 * Sets the active part for the delegate. The active part is commonly used to get a working
-	 * context for the action, such as the shell for any dialog which is needed.
-	 * <p>
-	 * This method will be called every time the action appears in a popup menu.
-	 * The <code>targetPart</code> may change with each invocation.
-	 * </p>
-
-	 * @param action The action proxy that handles presentation portion of the action.
-	 * @param targetPart The new part target.
+	 * Launch the editor for each of the selected Digital Workprint files.
 	 * 
-	 * @see org.eclipse.ui.IObjectActionDelegate#setActivePart(org.eclipse.jface.action.IAction, org.eclipse.ui.IWorkbenchPart)
+	 * @param event The execution event, which carries the current selection.
+	 * 
+	 * @return <b>null</b> is always returned.
+	 * 
+	 * @throws ExecutionException This exception is thrown if there is no active
+	 * Workbench window.
+	 * 
+	 * @see org.eclipse.core.commands.IHandler#execute(org.eclipse.core.commands.ExecutionEvent)
 	 */
-	public void setActivePart(IAction action, IWorkbenchPart targetPart)
+	public Object execute(ExecutionEvent event) throws ExecutionException
 	{
-		//DwpLog.getInstance().debug("DWPLaunchEditorAction: Setting active part.");
+		IWorkbenchPage page = HandlerUtil.getActiveWorkbenchWindowChecked(event).getActivePage();
 		
-		// Save the new target Workbench part. We'll use it to open the editor when
-		// the action is executed.
-		m_currentPart = targetPart;
-	}
-
-	/**
-	 * Performs this action.
-	 * <p> 
-	 * This method is called by the proxy action when the action has been triggered.
-	 * </p>
-	 * 
-	 * @param action The action proxy that handles the presentation portion of the action.
-	 * 
-	 * @see org.eclipse.ui.IActionDelegate#run(org.eclipse.jface.action.IAction)
-	 */
-	public void run(IAction action)
-	{
-		//DwpLog.getInstance().debug("DwpLaunchEditorAction: running.");
-		
-		if (m_selectedFiles != null)
+		List<IFile> files = getSelectedFiles(HandlerUtil.getCurrentSelection(event));
+		for (IFile file : files)
 		{
-			for (int i = 0; i < m_selectedFiles.length; i++)
-			{
-				// XXX - Make sure the selected file has the DWP property set before
-				// launching this editor.
-				activateEditor(m_selectedFiles[i]);
-			}
+			activateEditor(page, file);
 		}
+		
+		return null;
 	}
 	
 	// Activate the editor for the specified file.
-	private boolean activateEditor(IFile file)
+	private boolean activateEditor(IWorkbenchPage page, IFile file)
 	{
 		boolean status = false;
 		
@@ -156,11 +130,7 @@ public class DwpLaunchEditorAction implements IObjectActionDelegate
 				{
 					// Open the editor for the DWP.
 					DwpEditorInput input = new DwpEditorInput(file);
-					IEditorPart editor = IDE.openEditor(m_currentPart.getSite().getPage(),
-					    input,DwpTableEditor.getID(),true);
-					//IEditorPart editor = m_currentPart.getSite().getPage().openEditor(input,DwpTableEditor.getID(),true);
-            
-					if (editor != null)
+					if (IDE.openEditor(page, input, DwpTableEditor.getID(), true) != null)
 						status = true;
 				}
 			}
@@ -169,30 +139,20 @@ public class DwpLaunchEditorAction implements IObjectActionDelegate
 			DwpLog.logError(ex,"Unable to show DWP Table Editor for " + file.getName());
 		} catch (CoreException ex)
 		{
-			DwpLog.logError(ex,"Unable to show DWP TAble Editor for " + file.getName());
+			DwpLog.logError(ex,"Unable to show DWP Table Editor for " + file.getName());
 		}
 		
 		return status;
 	}
 
-	/**
-	 * Notifies this action delegate that the selection in the workbench has changed.
-	 * 
-	 * @param action The action proxy that handles presentation portion of the action.
-	 * @param selection The current selection, or null if there is no selection.
-
-	 * 
-	 * @see org.eclipse.ui.IActionDelegate#selectionChanged(org.eclipse.jface.action.IAction, org.eclipse.jface.viewers.ISelection)
-	 */
-	public void selectionChanged(IAction action, ISelection selection)
+	// Get the files in the selection that can be edited with a DWP Table tool.
+	private List<IFile> getSelectedFiles(ISelection selection)
 	{
-		//DwpLog.getInstance().debug("DwpLaunchEditorAction: Processing selection changed.");
-		
-		ArrayList<IFile> newFiles = new ArrayList<IFile>();
+		List<IFile> newFiles = new ArrayList<IFile>();
 		IFile file = null;
 		
 		// Process the selection list.
-		if ((selection != null) && (selection instanceof IStructuredSelection))
+		if (selection instanceof IStructuredSelection)
 		{
 			IStructuredSelection ss = (IStructuredSelection) selection;
 			for (Iterator<?> iter = ss.iterator(); iter.hasNext(); )
@@ -206,7 +166,7 @@ public class DwpLaunchEditorAction implements IObjectActionDelegate
 				else if (obj instanceof IAdaptable)
 				{
 					IAdaptable a = (IAdaptable) obj;
-					IResource res = (IResource) a.getAdapter(IResource.class);
+					IResource res = a.getAdapter(IResource.class);
 					if (res instanceof IFile)
 						file = (IFile) res;
 				}
@@ -236,7 +196,6 @@ public class DwpLaunchEditorAction implements IObjectActionDelegate
 							
 							// Add the file to the list to edit.
 							newFiles.add(file);
-							
 						}
 					} catch (CoreException ex)
 					{
@@ -246,35 +205,20 @@ public class DwpLaunchEditorAction implements IObjectActionDelegate
 			}
 		}
 		
-		// Create the final list of selected files. This list will be processed when
-		// action is actually executed.
-		if (newFiles.isEmpty())
-		{
-			m_selectedFiles = null;
-		}
-		else
-		{
-			m_selectedFiles = (IFile[]) newFiles.toArray(new IFile[newFiles.size()]);
-		}
+		return newFiles;
 	}
 
 	// Test to see if the file resource is a Digital Workprint in ASCII format.
-    private boolean isDwpASCII(IFile file)
-    {
-    	boolean retValue = false;
-    	
+	private boolean isDwpASCII(IFile file)
+	{
+		boolean retValue = false;
+		
 		if ((file != null) && (file.isSynchronized(IResource.DEPTH_ZERO)))
 		{
-			try
+			try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getContents())))
 			{
-				InputStream istream = file.getContents();
-				BufferedReader reader = new BufferedReader(new InputStreamReader(istream));
-				
 				// Get the first line in the file.
-				String line = reader.readLine();
-				
-				if (line.equals(DWP_HEADER_MAGIC))
-				    retValue = true;
+				retValue = DWP_HEADER_MAGIC.equals(reader.readLine());
 			} catch (CoreException ex)
 			{
 				DwpLog.logError(ex,"Unable to determine if file is a Digital Workprint.");
@@ -284,6 +228,6 @@ public class DwpLaunchEditorAction implements IObjectActionDelegate
 			}
 		}
 		
-	   	return retValue;
-    }
+		return retValue;
+	}
 }

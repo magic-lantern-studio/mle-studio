@@ -7,6 +7,7 @@ Bundle-Activator: com.wizzer.mle.studio.dwp.DwpPlugin
 Bundle-Vendor: Wizzer Works
 Bundle-Localization: plugin
 Require-Bundle: org.eclipse.core.runtime,
+ org.eclipse.core.expressions,
  org.eclipse.core.resources,
  org.eclipse.ui,
  org.eclipse.ui.ide,
@@ -28,7 +29,7 @@ Export-Package: com.wizzer.mle.studio.dwp,
  com.wizzer.mle.studio.dwp.ui,
  com.wizzer.mle.studio.dwp.view,
  com.wizzer.mle.studio.dwp.wizard
-Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ClassPath: mlstudiodwp.jar
 Import-Package: com.wizzer.mle.studio.framework,
  com.wizzer.mle.studio.framework.attribute,
