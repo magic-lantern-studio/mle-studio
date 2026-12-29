@@ -54,7 +54,7 @@ public class NumberAttribute extends Attribute
     public NumberAttribute(String name, long value, int bits, int radix, boolean isReadOnly)
     {
         this.setName(name);
-        this.setValue(new Long (value));
+        this.setValue(Long.valueOf(value));
         this.setBits(bits);
         m_radix = radix;
         this.setReadOnly(isReadOnly);
@@ -91,7 +91,7 @@ public class NumberAttribute extends Attribute
             newValue = 0;
         }
 
-        this.setValue(new Long (newValue));
+        this.setValue(Long.valueOf(newValue));
 
         return newValue;
     }
@@ -103,7 +103,7 @@ public class NumberAttribute extends Attribute
      */
     public void setValue(String str)
     {
-        this.setValue(new Long (Long.parseLong(str, m_radix)));
+        this.setValue(Long.valueOf(str, m_radix));
     }
 
     private int m_min;   // The minimal range the value may have.
@@ -262,7 +262,7 @@ public class NumberAttribute extends Attribute
             return offset;
         }
 
-        this.setValue(new Long(Long.parseLong(bits, 2)));
+        this.setValue(Long.valueOf(bits, 2));
 
         //System.out.println ("Loaded Number: " +  getName() + " " + bits + " [" + offset + ", " + getBits() + "] " + toValueString());
 
