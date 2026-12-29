@@ -55,7 +55,7 @@ public class ChoiceAttribute extends Attribute
     public ChoiceAttribute(String name, Object[] choices, int index, int bits, boolean isReadOnly)
     {
         this.setName(name);
-        m_value = new Integer(index);
+        m_value = Integer.valueOf(index);
         m_choices = choices;
         this.setReadOnly(isReadOnly);
         this.setBits(bits);
@@ -109,7 +109,7 @@ public class ChoiceAttribute extends Attribute
 	 */
     public void setIndex(int index)
     {
-        this.setValue(new Integer (index));
+        this.setValue(Integer.valueOf(index));
     }
 
 	/**
@@ -188,7 +188,7 @@ public class ChoiceAttribute extends Attribute
 
         //System.out.println ("Loaded Choice: " +  getName() + " " + bits + " [" + offset + ", " + getBits() + "]");
 
-        this.setValue(new Integer(Integer.parseInt(bits, 2)));
+        this.setValue(Integer.valueOf(bits, 2));
 
         return offset + this.getBits();
     }
