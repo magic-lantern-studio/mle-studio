@@ -400,11 +400,10 @@ public abstract class Table extends Observable implements Observer
     {
         // Open and load the file.
         int bytesToRead = (int) file.length();
-        DataInputStream in = new DataInputStream( new FileInputStream( file ) );
         byte[] fileData = new byte[ bytesToRead ];
-        for (int bytesRead = 0; bytesRead < bytesToRead; ) 
+        try (DataInputStream in = new DataInputStream( new FileInputStream( file ) ))
         {
-            bytesRead += in.read( fileData, bytesRead, bytesToRead - bytesRead );
+            in.readFully( fileData );
         }
         
         // Create a bit string from the file data.
