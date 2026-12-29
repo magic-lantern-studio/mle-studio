@@ -36,6 +36,7 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IExtension;
 import org.eclipse.core.runtime.IExtensionPoint;
+import org.eclipse.core.runtime.IExtensionRegistry;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.swt.widgets.Composite;
 
@@ -74,6 +75,8 @@ public class ControlSiteFactory
     public IControlSite createControlSite(String id, Composite parent, int style, String progId)
     {
     	IControlSiteAdapter adapter = g_controlSiteRegistry.get(id);
+    	if (adapter == null)
+    		throw new IllegalArgumentException("No control site is registered with the id \"" + id + "\".");
     	return adapter.createControlSite(parent, style, progId);
     }
     
@@ -91,15 +94,19 @@ public class ControlSiteFactory
 	 * Load the control sites that have been contributed via
 	 * extension points.
 	 * 
-	 * @return An array of control sites is returned.
+	 * @return An array of control sites is returned. The array is empty if there are none.
 	 */
 	private IControlSiteAdapter[] loadControlSites()
 	{
 		Vector<IControlSiteAdapter> sites = new Vector<IControlSiteAdapter>();
 	
 		// Retrieve the extension point.
-		IExtensionPoint extension = Platform.getExtensionRegistry().getExtensionPoint(
-			Activator.getID(), CONTROL_SITE_EXTPOINT_ID);
+		// The registry is not available outside the Eclipse platform.
+		IExtensionRegistry registry = Platform.getExtensionRegistry();
+		IExtensionPoint extension = (registry == null) ? null :
+			registry.getExtensionPoint(Activator.getID(), CONTROL_SITE_EXTPOINT_ID);
+		if (extension == null)
+			return new IControlSiteAdapter[0];
 		
 		// Process the known extensions.
 		IExtension[] extensions = extension.getExtensions();
@@ -131,14 +138,6 @@ public class ControlSiteFactory
 			}
 		}
 		
-		if (! sites.isEmpty())
-		{
-			Object[] objs = sites.toArray();
-			IControlSiteAdapter[] controlSites = new IControlSiteAdapter[objs.length];
-			for (int i = 0; i < objs.length; i++)
-				controlSites[i] = (IControlSiteAdapter) objs[i];
-			return controlSites;
-		} else
-		    return null;
+		return sites.toArray(new IControlSiteAdapter[0]);
 	}
 }
