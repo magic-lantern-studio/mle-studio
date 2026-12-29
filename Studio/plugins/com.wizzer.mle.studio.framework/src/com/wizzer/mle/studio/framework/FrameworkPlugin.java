@@ -44,6 +44,7 @@ import org.eclipse.jface.resource.ImageDescriptor;
 import org.osgi.framework.BundleContext;
 
 // Import Wizzer Works Framework packages.
+import com.wizzer.mle.studio.framework.ui.AttributeCellEditor;
 import com.wizzer.mle.studio.framework.ui.AttributeCellEditorFactory;
 import com.wizzer.mle.studio.framework.ui.AttributeContextMenuHandlerRegistry;
 import com.wizzer.mle.studio.framework.ui.IAttributeCellEditorFactory;
@@ -62,9 +63,9 @@ public class FrameworkPlugin extends AbstractUIPlugin
 	// The shared instance.
 	private static FrameworkPlugin m_plugin;
 	// A list of AttributeCellEditors.
-	private List m_attrEditors = null;
+	private List<AttributeCellEditor> m_attrEditors = null;
 	// A list of IAttributeContextMenuHandlers.
-	private List m_attrMenus = null;
+	private List<IAttributeContextMenuHandler> m_attrMenus = null;
 	// Resource bundle.
 	private ResourceBundle m_resourceBundle;
 	
@@ -168,9 +169,9 @@ public class FrameworkPlugin extends AbstractUIPlugin
 	}
 	
 	// Compute the list of AttributeCellEditor that have been specified as extension points.
-	private List computeCellEditors()
+	private List<AttributeCellEditor> computeCellEditors()
 	{
-		List editors = null;
+		List<AttributeCellEditor> editors = null;
 		
 		IExtensionRegistry registry = Platform.getExtensionRegistry();
 		//IPluginRegistry registry = Platform.getPluginRegistry();
@@ -207,9 +208,9 @@ public class FrameworkPlugin extends AbstractUIPlugin
 	}
 	
 	// Compute the list of IAttributeMenuHandler that have been specified as extension points.
-	private List computeMenuHandlers()
+	private List<IAttributeContextMenuHandler> computeMenuHandlers()
 	{
-		List editors = null;
+		List<IAttributeContextMenuHandler> editors = null;
 		
 		IExtensionRegistry registry = Platform.getExtensionRegistry();
 		//IPluginRegistry registry = Platform.getPluginRegistry();
@@ -250,7 +251,7 @@ public class FrameworkPlugin extends AbstractUIPlugin
 	 * 
 	 * @return A <code>List</code> of <code>AttributeCellEditor</code> is returned.
 	 */
-	public List getAttributeCellEditors()
+	public List<AttributeCellEditor> getAttributeCellEditors()
 	{
 		if (m_attrEditors == null)
 			m_attrEditors = computeCellEditors();
@@ -262,7 +263,7 @@ public class FrameworkPlugin extends AbstractUIPlugin
 	 * 
 	 * @return A <code>List</code> of <code>IAttributeContextMenuHandler</code> is returned.
 	 */
-	public List getAttributeContextMenuHandlers()
+	public List<IAttributeContextMenuHandler> getAttributeContextMenuHandlers()
 	{
 		if (m_attrMenus == null)
 			m_attrMenus = computeMenuHandlers();
