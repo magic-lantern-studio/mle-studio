@@ -187,7 +187,7 @@ public class ChoiceCellEditor extends AttributeCellEditor
 	public Object doGetValue()
 	{
 		// Return the attribute.
-		return new Integer(m_attribute.getValue());
+		return Integer.valueOf(m_attribute.getValue());
 	}
 
 	/**
@@ -279,7 +279,7 @@ public class ChoiceCellEditor extends AttributeCellEditor
 			return false;
 		}
 		int index = m_combo.getSelectionIndex();
-		m_attribute.setValue(new Integer(index));
+		m_attribute.setValue(Integer.valueOf(index));
 
 		// Update the tool tip.
 		if (! m_label.isDisposed()) {
