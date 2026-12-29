@@ -55,7 +55,7 @@ import com.wizzer.mle.studio.framework.Utilities;
 public abstract class Attribute extends Observable implements IAttribute
 {
     // The children of this Attribute.
-    private Vector m_children = new Vector();
+    private Vector<Attribute> m_children = new Vector<Attribute>();
     // The parent of this Attribute.
     private Attribute m_parent = null;
     // The name of this Attribute.
@@ -259,7 +259,7 @@ public abstract class Attribute extends Observable implements IAttribute
     	// XXX - test to see if the index is valid and throw an exception if it isn't?
     	
 		// Remove the specified child.
-		Attribute attr = (Attribute)m_children.get(index);
+		Attribute attr = m_children.get(index);
         m_children.remove(index);
         m_childrenByName.remove(attr.getName());
         
@@ -287,7 +287,7 @@ public abstract class Attribute extends Observable implements IAttribute
      */
     public Attribute getChild(int index)
     {
-        return (Attribute)m_children.elementAt(index);
+        return m_children.elementAt(index);
     }
 
     /**
@@ -311,7 +311,7 @@ public abstract class Attribute extends Observable implements IAttribute
 	 */
 	public Attribute replaceChild(int index, Attribute child)
 	{
-		Attribute prevAttr = (Attribute)m_children.get(index);
+		Attribute prevAttr = m_children.get(index);
 		
 		child.setParent(prevAttr.getParent());
 		
