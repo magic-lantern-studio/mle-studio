@@ -309,7 +309,7 @@ public class PathUtil
     
 	static public boolean isSpace(char ch) 
 	{
-		return Character.isSpace(ch);
+		return Character.isWhitespace(ch);
 	}
 
 	static public boolean isDigit(char ch) 
