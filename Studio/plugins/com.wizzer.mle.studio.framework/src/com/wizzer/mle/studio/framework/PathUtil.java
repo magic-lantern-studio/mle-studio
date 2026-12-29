@@ -216,12 +216,12 @@ public class PathUtil
 				{
 					GregorianCalendar clock = new GregorianCalendar();
 					String timestamp = new String(
-					    new Integer(clock.get(Calendar.DAY_OF_MONTH)).toString() +
-						new Integer(clock.get(Calendar.MONTH)).toString() +
-						new Integer(clock.get(Calendar.YEAR)).toString() +
-						new Integer(clock.get(Calendar.HOUR)).toString() +
-						new Integer(clock.get(Calendar.MINUTE)).toString() +
-						new Integer(clock.get(Calendar.SECOND)).toString()
+					    Integer.toString(clock.get(Calendar.DAY_OF_MONTH)) +
+						Integer.toString(clock.get(Calendar.MONTH)) +
+						Integer.toString(clock.get(Calendar.YEAR)) +
+						Integer.toString(clock.get(Calendar.HOUR)) +
+						Integer.toString(clock.get(Calendar.MINUTE)) +
+						Integer.toString(clock.get(Calendar.SECOND))
 					);
 					buf = new String(timestamp);
 				}
