@@ -219,22 +219,22 @@ public class AttributeTreeCellEditorTest extends TestCase
 					}
 				});
 				
-				GridData selectEditorData = new GridData();
-				selectEditorData.widthHint = 100;
-				m_selectEditor.setLayoutData(selectEditorData);
-
 				// Create the Attribute tree Cell Editor.
 				AttributeTreeCellEditor.setAttributeType(m_root.getChild(0));
 				m_editor = new AttributeTreeCellEditor(m_composite,SWT.RESIZE);
 				m_editor.setAttribute(m_root.getChild(0));
 				m_editor.activate();
 				 				
-				return m_editor.getControl();
+				// Return the holder, not the editor's control, so that the window sizes
+				// the Combo and the editor together.
+				return m_composite;
 			}
 		}
         		
 		AttributeEditor editor = new AttributeEditor();
-		GuiConstants.setConstants(13,2,125,550,12);
+		// The cell editors size their widgets from the field height. A combo box needs about
+		// 34 pixels with the current GTK theme, so a smaller value clips it.
+		GuiConstants.setConstants(34,2,125,550,12);
 		editor.setBlockOnOpen(true);
 		editor.open();
 		Display.getCurrent().dispose();
