@@ -184,7 +184,7 @@ public abstract class Table extends Observable implements Observer
         
         long count = vla.getCountAttribute().getValue();
         count -= vla.getMultiplier();
-        vla.getCountAttribute().setValue(new Long(count));
+        vla.getCountAttribute().setValue(Long.valueOf(count));
         vla.deleteChild(index);
     }
 
@@ -218,7 +218,7 @@ public abstract class Table extends Observable implements Observer
             {
                 long count = vla.getCountAttribute().getValue();
                 count += vla.getMultiplier();
-                vla.getCountAttribute().setValue(new Long(count));
+                vla.getCountAttribute().setValue(Long.valueOf(count));
             }
         }
         catch (Exception ex)
@@ -582,7 +582,7 @@ public abstract class Table extends Observable implements Observer
         m_crc.update(bytes, 0, bytes.length - 4);
 
         long crcValue = m_crc.getValue();
-        m_crcAttribute.setValue(new Long(crcValue));
+        m_crcAttribute.setValue(Long.valueOf(crcValue));
     }
 
 }
