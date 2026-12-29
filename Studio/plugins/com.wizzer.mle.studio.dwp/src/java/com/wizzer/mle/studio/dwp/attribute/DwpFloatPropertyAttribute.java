@@ -69,7 +69,7 @@ public class DwpFloatPropertyAttribute extends DwpPropertyAttribute
 	protected Object loadValue(String valueStr)
 	{
 		String[] tokens = valueStr.split(" ");
-		Float value = new Float(tokens[0]);
+		Float value = Float.valueOf(tokens[0]);
 		return value;
 	}
 

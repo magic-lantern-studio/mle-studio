@@ -90,7 +90,7 @@ public class JaxbMetaDataMarshaller implements IMetaDataMarshaller
 	    {
 	        JAXBContext jc = JAXBContext.newInstance(CONTEXT_PATH, getClass().getClassLoader());
 	        Marshaller m = jc.createMarshaller();
-	        m.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, new Boolean(true));
+	        m.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.valueOf(true));
 
 	        m.marshal(convertMetaData(data), os);
 	    } catch (Exception ex)

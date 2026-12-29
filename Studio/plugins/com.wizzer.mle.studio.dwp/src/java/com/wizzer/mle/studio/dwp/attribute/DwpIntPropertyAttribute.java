@@ -69,7 +69,7 @@ public class DwpIntPropertyAttribute extends DwpPropertyAttribute
 	protected Object loadValue(String valueStr)
 	{
 		String[] tokens = valueStr.split(" ");
-		Integer value = new Integer(tokens[0]);
+		Integer value = Integer.valueOf(tokens[0]);
 		return value;
 	}
 

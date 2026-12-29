@@ -93,10 +93,10 @@ public class DwpWriterTest extends TestCase
 			DwpActorAttribute actor0 = new DwpActorAttribute("actor0","MyActor",false);
 			group.addChild(actor0,this);
 			actor0.addChild(new DwpRoleBindingAttribute("BRenderRole","set0",false),this);
-			actor0.addChild(new DwpIntPropertyAttribute("x","int",new Integer(10),false),this);
+			actor0.addChild(new DwpIntPropertyAttribute("x","int",Integer.valueOf(10),false),this);
 			DwpActorAttribute actor1 = new DwpActorAttribute("actor1","MyActor",false);
 			group.addChild(actor1,this);
-			actor1.addChild(new DwpIntPropertyAttribute("x","int",new Integer(4),false),this);
+			actor1.addChild(new DwpIntPropertyAttribute("x","int",Integer.valueOf(4),false),this);
 			actor1.addChild(new DwpRoleBindingAttribute("BRenderRole","set0",false),this);
 			group.addChild(new DwpRoleAttachmentAttribute("actor0","actor1",false),this);
 			

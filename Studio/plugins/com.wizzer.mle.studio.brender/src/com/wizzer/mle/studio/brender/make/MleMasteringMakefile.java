@@ -92,9 +92,9 @@ public class MleMasteringMakefile extends AbstractMakefile
         setPropertyValue(IMasteringConfiguration.PROJECT_DESTINATION_DIRECTORY,destination);
         setPropertyValue(IMasteringConfiguration.PROJECT_BUILD_DIRECTORY,new String("build"));
         boolean verbose = MasteringProjectManager.getInstance().getVerboseValue(m_project);
-        setPropertyValue(IMasteringConfiguration.VERBOSE,new Boolean(verbose));
+        setPropertyValue(IMasteringConfiguration.VERBOSE,Boolean.valueOf(verbose));
         boolean bigEndian = MasteringProjectManager.getInstance().isBigEndian(m_project);
-        setPropertyValue(IMasteringConfiguration.ENDIAN_MODE,new Boolean(bigEndian));
+        setPropertyValue(IMasteringConfiguration.ENDIAN_MODE,Boolean.valueOf(bigEndian));
         String[] tags = MasteringProjectManager.getInstance().getTagsValue(m_project);
         StringBuffer tagList = new StringBuffer();
         if (tags != null)
@@ -119,11 +119,11 @@ public class MleMasteringMakefile extends AbstractMakefile
         String groupId = GengroupPropertyManager.getInstance().getGroupIdValue(m_project);
         setPropertyValue(IMasteringConfiguration.GENGROUP_GROUPID,new String(groupId));
         boolean fixedPoint = GengroupPropertyManager.getInstance().getFixedPointValue(m_project);
-        setPropertyValue(IMasteringConfiguration.GENGROUP_FIXED_POINT,new Boolean(fixedPoint));
+        setPropertyValue(IMasteringConfiguration.GENGROUP_FIXED_POINT,Boolean.valueOf(fixedPoint));
         String sceneId = GenscenePropertyManager.getInstance().getSceneIdValue(m_project);
         setPropertyValue(IMasteringConfiguration.GENSCENE_SCENEID,new String(sceneId));
         fixedPoint = GenscenePropertyManager.getInstance().getFixedPointValue(m_project);
-        setPropertyValue(IMasteringConfiguration.GENSCENE_FIXED_POINT,new Boolean(fixedPoint));
+        setPropertyValue(IMasteringConfiguration.GENSCENE_FIXED_POINT,Boolean.valueOf(fixedPoint));
         String bom = GenmediaPropertyManager.getInstance().getBomValue(m_project);
         setPropertyValue(IMasteringConfiguration.GENMEDIA_INVENTORY,new String(bom));
         String script = GenppscriptPropertyManager.getInstance().getScriptValue(m_project);

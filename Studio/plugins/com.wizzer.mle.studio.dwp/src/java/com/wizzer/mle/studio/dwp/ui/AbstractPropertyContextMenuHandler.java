@@ -290,7 +290,7 @@ public abstract class AbstractPropertyContextMenuHandler
 		    {
 			    String name = "prop" + m_propertyCount++;
 			    String type = "int";
-			    Integer value = new Integer(0);
+			    Integer value = Integer.valueOf(0);
 			    DwpIntPropertyAttribute property = new DwpIntPropertyAttribute(
 			        name, type, value, false);
 			    attr.addChild(property,m_viewer.getTable());
@@ -298,7 +298,7 @@ public abstract class AbstractPropertyContextMenuHandler
 		    {
 			    String name = "prop" + m_propertyCount++;
 			    String type = "float";
-			    Float value = new Float(0);
+			    Float value = Float.valueOf(0);
 			    DwpFloatPropertyAttribute property = new DwpFloatPropertyAttribute(
 			        name, type, value, false);
 			    attr.addChild(property,m_viewer.getTable());
@@ -315,8 +315,8 @@ public abstract class AbstractPropertyContextMenuHandler
 			    String name = "prop" + m_propertyCount++;
 			    String type = "MlVector2";
 			    Float[] value = new Float[2];
-			    value[0] = new Float(0);
-			    value[1] = new Float(0);
+			    value[0] = Float.valueOf(0);
+			    value[1] = Float.valueOf(0);
 			    DwpVector2PropertyAttribute property = new DwpVector2PropertyAttribute(
 			        name, type, value, false);
 			    attr.addChild(property,m_viewer.getTable());
@@ -325,9 +325,9 @@ public abstract class AbstractPropertyContextMenuHandler
 			    String name = "prop" + m_propertyCount++;
 			    String type = "MlVector3";
 			    Float[] value = new Float[3];
-			    value[0] = new Float(0);
-			    value[1] = new Float(0);
-			    value[2] = new Float(0);
+			    value[0] = Float.valueOf(0);
+			    value[1] = Float.valueOf(0);
+			    value[2] = Float.valueOf(0);
 			    DwpVector3PropertyAttribute property = new DwpVector3PropertyAttribute(
 			        name, type, value, false);
 			    attr.addChild(property,m_viewer.getTable());
@@ -336,10 +336,10 @@ public abstract class AbstractPropertyContextMenuHandler
 			    String name = "prop" + m_propertyCount++;
 			    String type = "MlVector4";
 			    Float[] value = new Float[4];
-			    value[0] = new Float(0);
-			    value[1] = new Float(0);
-			    value[2] = new Float(0);
-			    value[3] = new Float(0);
+			    value[0] = Float.valueOf(0);
+			    value[1] = Float.valueOf(0);
+			    value[2] = Float.valueOf(0);
+			    value[3] = Float.valueOf(0);
 			    DwpVector4PropertyAttribute property = new DwpVector4PropertyAttribute(
 			        name, type, value, false);
 			    attr.addChild(property,m_viewer.getTable());
@@ -348,10 +348,10 @@ public abstract class AbstractPropertyContextMenuHandler
 			    String name = "prop" + m_propertyCount++;
 			    String type = "MlRotation";
 			    Float[] value = new Float[4];
-			    value[0] = new Float(0);
-			    value[1] = new Float(0);
-			    value[2] = new Float(0);
-			    value[3] = new Float(0);
+			    value[0] = Float.valueOf(0);
+			    value[1] = Float.valueOf(0);
+			    value[2] = Float.valueOf(0);
+			    value[3] = Float.valueOf(0);
 			    DwpRotationPropertyAttribute property = new DwpRotationPropertyAttribute(
 			        name, type, value, false);
 			    attr.addChild(property,m_viewer.getTable());
@@ -362,7 +362,7 @@ public abstract class AbstractPropertyContextMenuHandler
 			    Float[][] value = new Float[4][3];
 				for (int i = 0; i < 4; i ++)
 					for (int j = 0; j < 3; j++)
-					    value[i][j] = new Float(0);
+					    value[i][j] = Float.valueOf(0);
 			    DwpTransformPropertyAttribute property = new DwpTransformPropertyAttribute(
 			        name, type, value, false);
 			    attr.addChild(property,m_viewer.getTable());
@@ -371,8 +371,8 @@ public abstract class AbstractPropertyContextMenuHandler
 			    String name = "prop" + m_propertyCount++;
 			    String type = "IntArray";
 			    Integer[] value = new Integer[2];
-			    value[0] = new Integer(0);
-			    value[1] = new Integer(0);
+			    value[0] = Integer.valueOf(0);
+			    value[1] = Integer.valueOf(0);
 			    DwpIntArrayPropertyAttribute property = new DwpIntArrayPropertyAttribute(
 			        name, type, value, false);
 			    attr.addChild(property,m_viewer.getTable());
@@ -381,8 +381,8 @@ public abstract class AbstractPropertyContextMenuHandler
 			    String name = "prop" + m_propertyCount++;
 			    String type = "FloatArray";
 			    Float[] value = new Float[2];
-			    value[0] = new Float(0);
-			    value[1] = new Float(0);
+			    value[0] = Float.valueOf(0);
+			    value[1] = Float.valueOf(0);
 			    DwpFloatArrayPropertyAttribute property = new DwpFloatArrayPropertyAttribute(
 			        name, type, value, false);
 			    attr.addChild(property,m_viewer.getTable());
@@ -390,7 +390,7 @@ public abstract class AbstractPropertyContextMenuHandler
 		    {
 			    String name = "prop" + m_propertyCount++;
 			    String type = "MlScalar";
-			    Float value = new Float(0);
+			    Float value = Float.valueOf(0);
 			    DwpScalarPropertyAttribute property = new DwpScalarPropertyAttribute(
 			        name, type, value, false);
 			    attr.addChild(property,m_viewer.getTable());

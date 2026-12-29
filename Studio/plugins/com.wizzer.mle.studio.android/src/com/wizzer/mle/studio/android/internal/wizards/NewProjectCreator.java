@@ -629,11 +629,11 @@ public class NewProjectCreator  {
         DwpSetAttribute setAttr = new DwpSetAttribute("2dSet", "Mle2dSet", false);
         stageAttr.addChild(setAttr, dwpDomainTable);
         Float[] position = new Float[2];
-        position[0] = new Float(0.0); position[1] = new Float(0.0);
+        position[0] = Float.valueOf(0.0f); position[1] = Float.valueOf(0.0f);
         DwpVector2PropertyAttribute positionAttr = new DwpVector2PropertyAttribute("position", "MlVector2", position, false );
         setAttr.addChild(positionAttr, dwpDomainTable);
         Float[] size = new Float[2];
-        size[0] = new Float(320); size[1] = new Float(480);
+        size[0] = Float.valueOf(320); size[1] = Float.valueOf(480);
         DwpVector2PropertyAttribute sizeAttr = new DwpVector2PropertyAttribute("size", "MlVector2", size, false);
         setAttr.addChild(sizeAttr, dwpDomainTable);
         dwpItems.addChild(stageAttr, dwpDomainTable);
@@ -2047,7 +2047,7 @@ public class NewProjectCreator  {
 				MleSimpleDwp dwp = new MleSimpleDwp(project);
 				if (mValues.mleTarget.rehearsalPlayerSelected)
 				{
-					dwp.setPropertyValue(IDwpConfiguration.INCLUDE_REHEARSAL_PLAYER,new Boolean(true));
+					dwp.setPropertyValue(IDwpConfiguration.INCLUDE_REHEARSAL_PLAYER,Boolean.valueOf(true));
 				}
 				ByteArrayOutputStream dwpOut = dwp.generate();
 				ByteArrayInputStream dwpIn = new ByteArrayInputStream(dwpOut.toByteArray());

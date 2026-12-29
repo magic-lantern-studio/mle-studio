@@ -254,7 +254,7 @@ public abstract class DwpTableMainFrame extends SingleTablePluginFrame
 				{
 					// Mark modified and notify all Observers.
 					m_tableListener.setModified();
-					m_tableListener.notifyObservers(new Boolean(m_isDirty));
+					m_tableListener.notifyObservers(Boolean.valueOf(m_isDirty));
 				}
 			}
 		}

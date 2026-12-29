@@ -78,9 +78,9 @@ public class DwpVector3PropertyAttribute extends DwpPropertyAttribute
 	{
 		String[] tokens = valueStr.split(" ");
 		Float[] value = new Float[3];
-		value[0] = new Float(tokens[0]);
-		value[1] = new Float(tokens[1]);
-		value[2] = new Float(tokens[2]);
+		value[0] = Float.valueOf(tokens[0]);
+		value[1] = Float.valueOf(tokens[1]);
+		value[2] = Float.valueOf(tokens[2]);
 		return value;
 	}
 

@@ -175,7 +175,7 @@ public class DwpItemAttributePropertySource implements IPropertySource
     private int getTagIndex(String id)
     {
         String i = id.substring(id.lastIndexOf('_')+1,id.length());
-        int index = new Integer(i).intValue();
+        int index = Integer.parseInt(i);
         return index;
     }
 

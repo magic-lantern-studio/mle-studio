@@ -129,7 +129,7 @@ public class DwpTableHandler extends Observable implements IDwpTableHandler
 
 					// Notify observers that a new table has been read in.
 					setChanged();
-					notifyObservers(new Boolean(false));
+					notifyObservers(Boolean.valueOf(false));
 
 				    retValue = true;
 			    }				
@@ -301,7 +301,7 @@ public class DwpTableHandler extends Observable implements IDwpTableHandler
 
 				// Notify observers that the table has been modified.
 				setChanged();
-				notifyObservers(new Boolean(false));
+				notifyObservers(Boolean.valueOf(false));
 			}
 		}
 	}

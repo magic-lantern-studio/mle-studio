@@ -1186,7 +1186,7 @@ public class MleJava2DCapabilityConfigurationPage extends JavaCapabilityConfigur
 					MleSimpleDwp dwp = new MleSimpleDwp(project);
 					if (fConfigPage.isRehearsalPlayerSelected())
 					{
-						dwp.setPropertyValue(IDwpConfiguration.INCLUDE_REHEARSAL_PLAYER,new Boolean(true));
+						dwp.setPropertyValue(IDwpConfiguration.INCLUDE_REHEARSAL_PLAYER,Boolean.valueOf(true));
 					}
 					ByteArrayOutputStream dwpOut = dwp.generate();
 					ByteArrayInputStream dwpIn = new ByteArrayInputStream(dwpOut.toByteArray());

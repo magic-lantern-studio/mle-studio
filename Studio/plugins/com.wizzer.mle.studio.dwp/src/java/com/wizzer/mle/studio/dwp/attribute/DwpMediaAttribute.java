@@ -185,7 +185,7 @@ public class DwpMediaAttribute extends DwpItemAttribute
 		}
 		
 		String[] tokens = loadedStr.split(" ");
-		Integer flags = new Integer(tokens[2]);
+		Integer flags = Integer.valueOf(tokens[2]);
 		String label = tokens[3];
 		String url = tokens[4];
 		DwpMediaAttributeValue attrValue = new DwpMediaAttributeValue(flags,label,url);

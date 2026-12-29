@@ -221,7 +221,7 @@ public class DwpTable extends Table implements IDwpItemAttributeFactory
     	
 		// Remove the DWP items of this Table.
 		purge(m_elements);
-		m_numElements.setValue(new Long(0));
+		m_numElements.setValue(Long.valueOf(0));
 		
 		// Copy the elements from the specified Table.
 		copyChildren(m_elements,table.m_elements);

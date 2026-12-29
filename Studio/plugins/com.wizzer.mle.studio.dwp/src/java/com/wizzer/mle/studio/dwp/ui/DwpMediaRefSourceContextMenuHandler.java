@@ -119,7 +119,7 @@ public class DwpMediaRefSourceContextMenuHandler extends AbstractItemContextMenu
 		
 		if (type == DwpItemAttribute.TYPE_DWP_MEDIA)
 		{
-		    Integer flags = new Integer(0);
+		    Integer flags = Integer.valueOf(0);
 		    String label = "source";
 		    String url = "file://filename";
 		    DwpMediaAttribute media = new DwpMediaAttribute(flags,label,url,false);

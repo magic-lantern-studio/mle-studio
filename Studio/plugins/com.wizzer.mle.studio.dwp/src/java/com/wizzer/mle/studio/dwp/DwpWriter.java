@@ -168,7 +168,7 @@ public class DwpWriter
 					// Increment the level.
 					int level = ((Integer)data).intValue();
 					level++;
-					Integer nextLevel = new Integer(level);
+					Integer nextLevel = Integer.valueOf(level);
 					setData(nextLevel);
 				}
 			}
@@ -218,7 +218,7 @@ public class DwpWriter
 					// Decrement the level.
 					int level = ((Integer)data).intValue();
 					level--;
-					prevLevel = new Integer(level);
+					prevLevel = Integer.valueOf(level);
 					setData(prevLevel);
 				}
 				//indent = calculateIndent((Integer) data);
@@ -395,7 +395,7 @@ public class DwpWriter
     	
     	// Create a writer.
     	DwpAsciiCallback writer = new DwpAsciiCallback();
-    	Integer level = new Integer(0);
+    	Integer level = Integer.valueOf(0);
     	writer.setData(level);
     	
     	// Find the top the DWP Attribute tree.

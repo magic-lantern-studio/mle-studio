@@ -80,7 +80,7 @@ public class DwpTransformPropertyAttribute extends DwpPropertyAttribute
 		Float[][] value = new Float[4][3];
 		for (int i = 0; i < 4; i ++)
 			for (int j = 0; j < 3; j++)
-				value[i][j] = new Float(tokens[j + (i * 3)]);
+				value[i][j] = Float.valueOf(tokens[j + (i * 3)]);
 		return value;
 	}
 

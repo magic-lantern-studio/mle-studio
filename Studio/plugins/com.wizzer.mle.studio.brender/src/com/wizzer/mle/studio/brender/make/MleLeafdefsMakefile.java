@@ -111,9 +111,9 @@ public class MleLeafdefsMakefile extends AbstractMakefile
     public void setConfiguration(boolean useMastering)
     {
     	if (useMastering)
-    		setPropertyValue(IMasteringConfiguration.USE_MASTERING_CONFIGURATION,new Boolean(true));
+    		setPropertyValue(IMasteringConfiguration.USE_MASTERING_CONFIGURATION,Boolean.valueOf(true));
     	else
-    		setPropertyValue(IMasteringConfiguration.USE_MASTERING_CONFIGURATION,new Boolean(false));
+    		setPropertyValue(IMasteringConfiguration.USE_MASTERING_CONFIGURATION,Boolean.valueOf(false));
     }
     
     /**

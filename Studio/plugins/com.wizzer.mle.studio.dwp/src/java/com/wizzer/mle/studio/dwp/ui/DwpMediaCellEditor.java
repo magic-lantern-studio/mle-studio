@@ -391,7 +391,7 @@ public class DwpMediaCellEditor extends AttributeCellEditor
 	public boolean stopCellEditing()
 	{
 		// Update the Attribute.
-		Integer flags = new Integer(m_flagsText.getText());
+		Integer flags = Integer.valueOf(m_flagsText.getText());
 		String label = (String)m_labelText.getText();
 		String url = (String)m_urlText.getText();
 		m_attribute.setValue(flags,label,url);
