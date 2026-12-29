@@ -141,6 +141,6 @@ public class Spinner extends Composite {
 
     public void addSelectionListener(SelectionListener listener) {
         if (listener == null) throw new SWTError(SWT.ERROR_NULL_ARGUMENT);
-        addListener(SWT.Selection, new TypedListener(listener));
+        addTypedListener(listener, SWT.Selection);
     }
 }
