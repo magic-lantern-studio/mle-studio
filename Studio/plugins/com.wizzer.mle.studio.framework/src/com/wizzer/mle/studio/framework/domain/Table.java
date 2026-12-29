@@ -491,7 +491,7 @@ public abstract class Table extends Observable implements Observer
     /**
      * Create a <code>Vector</code> that can be used to transmit the <code>Table</code>.
      * <p>
-     * By defatult, an empty <code>Vector</code> is returned.
+     * By default, an empty <code>Vector</code> is returned.
      * This method will typically be overridden by subclasses that know more about the data
      * they wish to transmit.
      * </p>
