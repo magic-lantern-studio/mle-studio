@@ -266,13 +266,25 @@ public class NumberCellEditor extends AttributeCellEditor
 	/**
 	 * Complete cell editing. The <code>NumberAttribute</code> is updated.
 	 * 
-	 * @return <b>true</b> will alwaus be returned.
+	 * If the text is not a valid number, then the attribute is not changed and the text is
+	 * restored to the attribute's current value.
+	 * 
+	 * @return <b>true</b> will be returned if the attribute was updated. <b>false</b> will be
+	 * returned if the text is not a valid number.
 	 */
 	public boolean stopCellEditing()
 	{
 		// Update the Framework NumberAttribute.
 		String s = (String)m_text.getText();
-		m_attribute.setValue(s);
+		try {
+			m_attribute.setValue(s);
+		} catch (NumberFormatException e) {
+			// Not a number: put back the current value and keep the attribute as it was.
+			FrameworkLog.logInfo("Ignoring non-numeric input: " + s);
+			m_text.setText(m_attribute.toValueString());
+			m_text.selectAll();
+			return false;
+		}
         
 		if (m_attribute.getValue() > m_max)
 		{
