@@ -188,14 +188,14 @@ public class DwpLaunchEditorAction implements IObjectActionDelegate
 	{
 		//DwpLog.getInstance().debug("DwpLaunchEditorAction: Processing selection changed.");
 		
-		ArrayList newFiles = new ArrayList();
+		ArrayList<IFile> newFiles = new ArrayList<IFile>();
 		IFile file = null;
 		
 		// Process the selection list.
 		if ((selection != null) && (selection instanceof IStructuredSelection))
 		{
 			IStructuredSelection ss = (IStructuredSelection) selection;
-			for (Iterator iter = ss.iterator(); iter.hasNext(); )
+			for (Iterator<?> iter = ss.iterator(); iter.hasNext(); )
 			{
 				Object obj = iter.next();
 				

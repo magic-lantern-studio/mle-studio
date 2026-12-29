@@ -184,7 +184,7 @@ public class RehearsalPlayerProcess implements IProcess
 	 * 
 	 * @see org.eclipse.core.runtime.IAdaptable#getAdapter(java.lang.Class)
 	 */
-	public Object getAdapter(Class adapter)
+	public <T> T getAdapter(Class<T> adapter)
 	{
 		return null;
 	}

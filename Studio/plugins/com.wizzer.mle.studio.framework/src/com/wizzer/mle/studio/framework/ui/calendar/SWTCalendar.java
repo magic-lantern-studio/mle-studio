@@ -30,7 +30,7 @@ import java.util.Iterator;
 import java.util.ArrayList;
 
 public class SWTCalendar extends Composite {
-    private List listeners;
+    private List<ISWTCalendarListener> listeners;
 
     private SWTYearChooser yearChooser;
     private SWTMonthChooser monthChooser;
@@ -39,7 +39,7 @@ public class SWTCalendar extends Composite {
     public SWTCalendar(Composite parent) {
         super(parent, SWT.NONE);
 
-        listeners = new ArrayList();
+        listeners = new ArrayList<ISWTCalendarListener>();
 
         GridLayout gridLayout = new GridLayout();
         gridLayout.numColumns = 2;
@@ -82,9 +82,9 @@ public class SWTCalendar extends Composite {
     }
 
     public void notifyListeners(Calendar calendar) {
-        Iterator i = listeners.iterator();
+        Iterator<ISWTCalendarListener> i = listeners.iterator();
         while(i.hasNext()) {
-            ISWTCalendarListener l = (ISWTCalendarListener)i.next();
+            ISWTCalendarListener l = i.next();
             l.dateChanged(dayChooser.getCalendar());
         }
     }

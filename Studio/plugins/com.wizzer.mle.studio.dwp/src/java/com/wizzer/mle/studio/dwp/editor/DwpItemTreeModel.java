@@ -55,7 +55,7 @@ public class DwpItemTreeModel implements ITreeContentProvider
 	/** The domain table. */
     protected Table m_domainTable;
     /** The set of listeners for change events. */
-	protected Set m_changeListeners = new HashSet();
+	protected Set<IAttributeViewer> m_changeListeners = new HashSet<IAttributeViewer>();
 
     /**
      * A constructor that assigns the domain table for the DWP Item Tree.

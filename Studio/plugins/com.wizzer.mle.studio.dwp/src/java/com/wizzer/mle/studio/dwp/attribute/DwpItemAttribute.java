@@ -300,7 +300,8 @@ public abstract class DwpItemAttribute extends Attribute implements IAdaptable
 	 * 
 	 * @see org.eclipse.core.runtime.IAdaptable#getAdapter(java.lang.Class)
 	 */
-	public Object getAdapter(Class adapter)
+	@SuppressWarnings("unchecked")
+	public <T> T getAdapter(Class<T> adapter)
 	{
 	   if (adapter == IPropertySource.class)
 	   {
@@ -310,7 +311,7 @@ public abstract class DwpItemAttribute extends Attribute implements IAdaptable
 			  m_attrPropertySource = new DwpItemAttributePropertySource(this,m_tags);
 		  }
 		  
-		  return m_attrPropertySource;
+		  return (T) m_attrPropertySource;
 	   }
 	   
 	   return null;

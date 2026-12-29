@@ -203,8 +203,8 @@ public abstract class Table extends Observable implements Observer
         {
             String fn        = vla.getCallback();
             Object data      = vla.getCallbackData();
-            Class c          = vla.getTheCaller().getClass();
-            Class[] parmList = new Class[2];
+            Class<?> c       = vla.getTheCaller().getClass();
+            Class<?>[] parmList = new Class<?>[2];
             parmList[0] = vla.getClass();
             parmList[1] = Object.class;
             Method m = c.getMethod(fn, parmList);

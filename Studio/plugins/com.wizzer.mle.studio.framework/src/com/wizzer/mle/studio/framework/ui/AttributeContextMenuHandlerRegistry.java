@@ -49,12 +49,12 @@ public class AttributeContextMenuHandlerRegistry extends Observable
 	// The singleton instance.
 	private static AttributeContextMenuHandlerRegistry g_theRegistry = null;
 	// The registered handlers.
-	private Hashtable m_registry = null;
+	private Hashtable<String, IAttributeContextMenuHandler> m_registry = null;
 	
 	// Hide default constructor.
 	private AttributeContextMenuHandlerRegistry()
 	{
-		m_registry = new Hashtable(16);
+		m_registry = new Hashtable<String, IAttributeContextMenuHandler>(16);
 	}
     
 	/**
@@ -147,7 +147,7 @@ public class AttributeContextMenuHandlerRegistry extends Observable
 		if (m_registry.containsKey(type))
 		{
 			// Create the Menu for the specified type.
-			IAttributeContextMenuHandler handler = (IAttributeContextMenuHandler)m_registry.get(type);
+			IAttributeContextMenuHandler handler = m_registry.get(type);
 			retValue = handler.getContextMenu(attribute,viewer);
 		}
        

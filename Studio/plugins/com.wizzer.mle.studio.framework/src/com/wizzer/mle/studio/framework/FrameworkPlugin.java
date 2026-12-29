@@ -178,7 +178,7 @@ public class FrameworkPlugin extends AbstractUIPlugin
 			registry.getExtensionPoint(FrameworkPlugin.ATTRIBUTES_EXTENSIONPOINT_ID);
 		IExtension[] extensions = extensionPoint.getExtensions();
 		
-		ArrayList results = new ArrayList();
+		ArrayList<Object> results = new ArrayList<Object>();
 		for (int i = 0; i < extensions.length; i++)
 		{
 			IConfigurationElement[] elements = extensions[i].getConfigurationElements();
@@ -217,7 +217,7 @@ public class FrameworkPlugin extends AbstractUIPlugin
 			registry.getExtensionPoint(FrameworkPlugin.ATTRIBUTES_EXTENSIONPOINT_ID);
 		IExtension[] extensions = extensionPoint.getExtensions();
 		
-		ArrayList results = new ArrayList();
+		ArrayList<Object> results = new ArrayList<Object>();
 		for (int i = 0; i < extensions.length; i++)
 		{
 			IConfigurationElement[] elements = extensions[i].getConfigurationElements();

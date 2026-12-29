@@ -46,12 +46,12 @@ public class AttributeCellEditorFactory extends Observable
 	// The singleton instance.
 	private static AttributeCellEditorFactory g_theFactory = null;
 	// The registered factories.
-	private Hashtable m_registry = null;
+	private Hashtable<String, IAttributeCellEditorFactory> m_registry = null;
 	
     // Hide default constructor.
     private AttributeCellEditorFactory()
     {
-    	m_registry = new Hashtable(16);
+    	m_registry = new Hashtable<String, IAttributeCellEditorFactory>(16);
     }
     
     /**
@@ -144,7 +144,7 @@ public class AttributeCellEditorFactory extends Observable
         if (m_registry.containsKey(type))
         {
         	// Create the AttributeCellEditor for the specified type.
-            IAttributeCellEditorFactory factory = (IAttributeCellEditorFactory)m_registry.get(type);
+            IAttributeCellEditorFactory factory = m_registry.get(type);
             retValue = factory.createInstance(parent);
         }
        

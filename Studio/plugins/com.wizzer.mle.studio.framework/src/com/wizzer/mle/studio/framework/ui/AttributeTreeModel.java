@@ -61,7 +61,7 @@ public class AttributeTreeModel implements ITreeContentProvider,Observer
 	/** The domain table. */
     protected Table m_domainTable;
     /** The set of listeners for change events. */
-	protected Set m_changeListeners = new HashSet();
+	protected Set<IAttributeViewer> m_changeListeners = new HashSet<IAttributeViewer>();
 
     /**
      * A constructor that assigns the domain table for the Attribute Tree.
@@ -210,9 +210,9 @@ public class AttributeTreeModel implements ITreeContentProvider,Observer
 	 */
 	public void attributeChanged(Attribute attr)
 	{
-		Iterator iterator = m_changeListeners.iterator();
+		Iterator<IAttributeViewer> iterator = m_changeListeners.iterator();
 		while (iterator.hasNext())
-			((IAttributeViewer) iterator.next()).updateAttribute(attr);
+			iterator.next().updateAttribute(attr);
 	}
 
 	/**

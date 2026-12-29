@@ -60,7 +60,7 @@ class DwpExportOperation implements IRunnableWithProgress
 	private List m_resourcesToExport;
 	private IOverwriteQuery m_overwriteCallback;
 	private IResource m_resource;
-	private List m_errorTable = new ArrayList(1);
+	private List<IStatus> m_errorTable = new ArrayList<IStatus>(1);
 
 	// The constants for the overwrite 3 state.
 	private static final int OVERWRITE_NOT_SET = 0;
@@ -212,7 +212,7 @@ class DwpExportOperation implements IRunnableWithProgress
 				// Not safe to show a dialog.
 				// Should never happen because the file system export wizard ensures that the
 				// single resource chosen for export is both existent and accessible.
-				m_errorTable.add(ex);
+				m_errorTable.add(ex.getStatus());
 			}
 		}
 	}

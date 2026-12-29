@@ -421,7 +421,8 @@ public class DwpTableEditor extends EditorPart implements Observer
 	 * @return The associated Object is returned. If no association exists,
 	 * then <b>null</b> will be returned.
 	 */
-	public Object getAdapter(Class adapter)
+	@SuppressWarnings("unchecked")
+	public <T> T getAdapter(Class<T> adapter)
 	{
 	    if (IContentOutlinePage.class.equals(adapter))
 	    {
@@ -429,7 +430,7 @@ public class DwpTableEditor extends EditorPart implements Observer
 	        {
 	            m_outlinePage = new DwpTableEditorContentOutlinePage(this);
 	        }
-	        return m_outlinePage;
+	        return (T) m_outlinePage;
 	    }
 	    return super.getAdapter(adapter);
 	}

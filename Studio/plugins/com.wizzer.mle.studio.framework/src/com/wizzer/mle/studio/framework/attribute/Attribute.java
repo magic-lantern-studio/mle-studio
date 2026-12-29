@@ -71,7 +71,7 @@ public abstract class Attribute extends Observable implements IAttribute
 	/** The value of the attribute. */
 	protected Object m_value;
 	/** A reference to the child <code>Attribute</code>s by name. */
-    protected Hashtable m_childrenByName = new Hashtable();
+    protected Hashtable<String, Attribute> m_childrenByName = new Hashtable<String, Attribute>();
     /** The number of bits representing the <code>Attribute</code>. */
     protected int m_bits = 6; // XXX - why 6?
 
@@ -213,7 +213,7 @@ public abstract class Attribute extends Observable implements IAttribute
      */
     public Attribute getChildByName(String name)
     {
-        Attribute a = (Attribute)m_childrenByName.get(name);
+        Attribute a = m_childrenByName.get(name);
         return a;
     }
 

@@ -59,7 +59,7 @@ public class PathUtil
 	static final private String ONE_OR_MORE_SPACES = "\\s+";
 
 	// Some predefined, known environment variables.
-	static private Hashtable m_knownEnvVars = new Hashtable();
+	static private Hashtable<String, String> m_knownEnvVars = new Hashtable<String, String>();
 	// A convenience value for appending paths with incremental values.
 	static private int m_filenameIndex = 0;
 
@@ -184,7 +184,7 @@ public class PathUtil
 					
 					if (m_knownEnvVars.containsKey(varName.toString()))
 					{
-						val = new StringBuffer((String)m_knownEnvVars.get(varName.toString()));
+						val = new StringBuffer(m_knownEnvVars.get(varName.toString()));
 						retString.insert(retIndex,val.toString());
 						retIndex += val.toString().length();
 						//retString.insert(retIndex,SLASH);
