@@ -99,6 +99,9 @@ public class ConsoleTest extends TestCase
 	 */
 	public void testConsole()
 	{
+		// Console wraps System.out, so closing it would close System.out. The test ends
+		// when the user closes the window instead.
+		@SuppressWarnings("resource")
 		Console console = new Console();
 		console.setVisible(true);
 		console.setName("Console Unit Test",true);
