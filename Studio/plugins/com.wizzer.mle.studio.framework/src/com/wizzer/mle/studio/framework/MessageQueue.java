@@ -42,7 +42,7 @@ import java.util.Iterator;
 public class MessageQueue extends Observable
 {
 	// The queue.
-    private Vector m_queue = null;
+    private Vector<Message> m_queue = null;
     
     /**
      * Constructs a <code>Message</code> queue of the specified size.
@@ -51,7 +51,7 @@ public class MessageQueue extends Observable
      */
     public MessageQueue(int size)
     {
-    	m_queue = new Vector(size);
+    	m_queue = new Vector<Message>(size);
     }
     
     /**
@@ -82,7 +82,7 @@ public class MessageQueue extends Observable
     {
     	if (isEmpty()) return null;
     	else {
-    		Message msg = (Message)m_queue.remove(m_queue.size());
+    		Message msg = m_queue.remove(m_queue.size() - 1);
     		if (msg != null) {
     			setChanged();          // Mark the Observable as being changed.
     			notifyObservers(msg);  // Notify the Observers of the change.
@@ -157,9 +157,9 @@ public class MessageQueue extends Observable
     {
     	if (isEmpty()) return null;
 
-        Iterator iter = m_queue.listIterator();
+        Iterator<Message> iter = m_queue.listIterator();
     	while (iter.hasNext()) {
-    		Message msg = (Message)iter.next();
+    		Message msg = iter.next();
     		if (msg.getMessageType() == type)
     			return msg;
     	}
@@ -215,6 +215,32 @@ public class MessageQueue extends Observable
         	queue.push(msg);
         }
         System.out.println("Message queue has " + queue.size() + " elements.");
+        
+        // Peek for Messages by type.
+        Message peeked = queue.peek((byte)5);
+        if ((peeked != null) && (peeked.getMessageType() == (byte)5))
+            System.out.println("Peek found Message type 5.");
+        else
+            System.out.println("Peek did not find Message type 5.");
+        if (queue.peek((byte)99) == null)
+            System.out.println("Peek did not find Message type 99.");
+        else
+            System.out.println("Peek unexpectedly found Message type 99.");
+        
+        // Pop the newest Message.
+        Message popped = queue.pop();
+        if ((popped != null) && (popped.getMessageType() == (byte)14) && (queue.size() == 14))
+            System.out.println("Pop returned the newest Message, type 14.");
+        else
+            System.out.println("Pop did not return the newest Message.");
+        
+        // Pop a specific Message.
+        popped = queue.pop(queue.peek((byte)3));
+        if ((popped != null) && (popped.getMessageType() == (byte)3) && (queue.size() == 13)
+            && (queue.peek((byte)3) == null))
+            System.out.println("Pop removed Message type 3.");
+        else
+            System.out.println("Pop did not remove Message type 3.");
         
         // Flush the queue.
         queue.flush();

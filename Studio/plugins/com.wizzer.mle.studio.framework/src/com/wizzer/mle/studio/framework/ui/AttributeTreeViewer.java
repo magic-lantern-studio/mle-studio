@@ -259,7 +259,7 @@ public class AttributeTreeViewer extends Composite implements IAttributeViewer
 	 * 
 	 * @return A <code>List</code> is returned containing the column names.
 	 */
-	public java.util.List getColumnNames()
+	public java.util.List<String> getColumnNames()
 	{
 		return Arrays.asList(m_columnNames);
 	}
