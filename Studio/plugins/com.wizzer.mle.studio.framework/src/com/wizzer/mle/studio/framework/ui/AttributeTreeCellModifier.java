@@ -155,14 +155,14 @@ public class AttributeTreeCellModifier implements ICellModifier
 					result = ((StringAttribute)attr).getValue();
 			    } else if (attrType == Attribute.TYPE_INTEGER)
 			    {
-					result = new Long(((NumberAttribute)attr).getValue());
+					result = Long.valueOf(((NumberAttribute)attr).getValue());
 			    } else if (attrType == Attribute.TYPE_FILE)
 			    {
 					result = ((FileAttribute)attr).getValue();
 			    } else if (attrType == Attribute.TYPE_CHOICE)
 			    {
 					// Returns the index of the current choice.
-					result = new Integer(((ChoiceAttribute)attr).getValue());
+					result = Integer.valueOf(((ChoiceAttribute)attr).getValue());
 			    } else if (attrType == Attribute.TYPE_VARIABLE_LIST)
 			    {
 					result = ((VariableListAttribute)attr).getValue();
