@@ -34,7 +34,6 @@ import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.jdt.core.IJavaElement;
 import org.eclipse.jdt.core.IJavaProject;
 import org.eclipse.jdt.debug.ui.launchConfigurations.JavaArgumentsTab;
-import org.eclipse.jdt.internal.core.PackageFragmentRoot;
 import org.eclipse.jdt.launching.IJavaLaunchConfigurationConstants;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
@@ -59,10 +58,6 @@ public class Java2DArgumentsTab extends JavaArgumentsTab {
 	        Object firstElement = selection.getFirstElement();
 	        if (firstElement instanceof IResource) {
 	            project = ((IResource) firstElement).getProject();
-	        } else if (firstElement instanceof PackageFragmentRoot) {
-	            IJavaProject jProject = ((PackageFragmentRoot) firstElement)
-	                    .getJavaProject();
-	            project = jProject.getProject();
 	        } else if (firstElement instanceof IJavaElement) {
 	            IJavaProject jProject = ((IJavaElement) firstElement)
 	                    .getJavaProject();
