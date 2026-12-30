@@ -78,7 +78,6 @@ import org.eclipse.core.runtime.Path;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.SubMonitor;
-import org.eclipse.core.runtime.SubProgressMonitor;
 import org.eclipse.jdt.core.IClasspathAttribute;
 import org.eclipse.jdt.core.IClasspathEntry;
 import org.eclipse.jdt.core.IJavaProject;
@@ -383,7 +382,7 @@ public class MleJava2DCapabilityConfigurationPage extends JavaCapabilityConfigur
 
 			if (fKeepContent) {
 				if (!project.getFile(FILENAME_CLASSPATH).exists()) { 
-					final ClassPathDetector detector= new ClassPathDetector(fCurrProject, new SubProgressMonitor(monitor, 2));
+					final ClassPathDetector detector= new ClassPathDetector(fCurrProject, SubMonitor.convert(monitor, 2));
 					entries= detector.getClasspath();
 					outputLocation= detector.getOutputLocation();
 					if (entries.length == 0)
