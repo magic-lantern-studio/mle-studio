@@ -82,7 +82,7 @@ public class GenppscriptBuilder extends IncrementalProjectBuilder
      * @return The list of projects for which this builder would like deltas
      * the next time it is run or <b>null</b> if none.
      */
-    protected IProject[] build(int kind, Map args, IProgressMonitor monitor)
+    protected IProject[] build(int kind, Map<String, String> args, IProgressMonitor monitor)
         throws CoreException
     {
         if (kind == IncrementalProjectBuilder.FULL_BUILD)
