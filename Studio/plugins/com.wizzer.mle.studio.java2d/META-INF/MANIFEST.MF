@@ -21,7 +21,7 @@ Require-Bundle: org.eclipse.ui,
  com.wizzer.mle.studio.dwp;bundle-version="1.0.0",
  com.wizzer.mle.studio.dpp;bundle-version="1.0.0",
  com.wizzer.mle.studio.framework;bundle-version="1.0.0"
-Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Bundle-ClassPath: mljava2d.jar
 Export-Package: com.wizzer.mle.studio.java2d,
