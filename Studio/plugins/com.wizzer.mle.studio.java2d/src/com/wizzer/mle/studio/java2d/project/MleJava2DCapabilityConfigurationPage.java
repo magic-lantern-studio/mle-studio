@@ -445,7 +445,7 @@ public class MleJava2DCapabilityConfigurationPage extends JavaCapabilityConfigur
 			for (int i= 0; i < children.length; i++) {
 				IFileStore child= children[i];
 				IFileInfo info= child.fetchInfo();
-				if (info.isDirectory() && info.exists() && !fOrginalFolders.contains(child.getName())) {
+				if (info.isDirectory() && info.exists() && !fOrginalFolders.contains(child)) {
 					fOrginalFolders.add(child);
 				}
 			}
