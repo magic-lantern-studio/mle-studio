@@ -101,7 +101,7 @@ import org.eclipse.core.runtime.Path;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.SubProgressMonitor;
+import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.jdt.core.IAccessRule;
 import org.eclipse.jdt.core.IClasspathAttribute;
 import org.eclipse.jdt.core.IClasspathEntry;
@@ -541,13 +541,13 @@ public class NewProjectCreator  {
             ProjectInfo mainData,
             ProjectInfo testData)
                 throws InvocationTargetException {
-        monitor.beginTask("Create Android Project", 100);
+        SubMonitor subMonitor = SubMonitor.convert(monitor, "Create Android Project", 100);
         try {
             IProject mainProject = null;
 
             if (mainData != null) {
                 mainProject = createEclipseProject(
-                        new SubProgressMonitor(monitor, 50),
+                        subMonitor.split(50),
                         mainData.getProject(),
                         mainData.getDescription(),
                         mainData.getParameters(),
@@ -577,7 +577,7 @@ public class NewProjectCreator  {
                 }
 
                 IProject testProject = createEclipseProject(
-                        new SubProgressMonitor(monitor, 50),
+                        subMonitor.split(50),
                         testData.getProject(),
                         testData.getDescription(),
                         parameters,
@@ -997,10 +997,10 @@ public class NewProjectCreator  {
         boolean legacy = target.getVersion().getApiLevel() < 4;
 
         // Create project and open it
-        project.create(description, new SubProgressMonitor(monitor, 10));
+        project.create(description, SubMonitor.convert(monitor).split(10));
         if (monitor.isCanceled()) throw new OperationCanceledException();
 
-        project.open(IResource.BACKGROUND_REFRESH, new SubProgressMonitor(monitor, 10));
+        project.open(IResource.BACKGROUND_REFRESH, SubMonitor.convert(monitor).split(10));
 
 		// Build the default resources. The new Digital Workprint is returned.
 		//IFile dwp = buildDefaultWorkprint(project);
@@ -1072,7 +1072,7 @@ public class NewProjectCreator  {
     			for (int i = 0; i < nImports; i++)
     			{
     				try {
-						doImports(project, imports[i], new SubProgressMonitor(monitor, 1));
+						doImports(project, imports[i], SubMonitor.convert(monitor).split(1));
 					} catch (InvocationTargetException ex) {
 						AndroidLog.logError(ex, "Unable to import application: " + ex.getMessage());
 					} catch (InterruptedException ex) {
@@ -1110,7 +1110,7 @@ public class NewProjectCreator  {
                 desc.setReferencedProjects(new IProject[] { refProject });
 
                 project.setDescription(desc, IResource.KEEP_HISTORY,
-                        new SubProgressMonitor(monitor, 10));
+                        SubMonitor.convert(monitor).split(10));
 
                 IClasspathEntry entry = JavaCore.newProjectEntry(
                         refProject.getFullPath(), //path
@@ -1154,7 +1154,7 @@ public class NewProjectCreator  {
                 IFolder folder = project.getFolder(parentFolder + name);
                 if (!folder.exists()) {
                     folder.create(true /* force */, true /* local */,
-                            new SubProgressMonitor(monitor, 10));
+                            SubMonitor.convert(monitor).split(10));
                 }
             }
         }
@@ -1270,7 +1270,7 @@ public class NewProjectCreator  {
             // Save in the project as UTF-8
             InputStream stream = new ByteArrayInputStream(
                     manifestTemplate.getBytes("UTF-8")); //$NON-NLS-1$
-            file.create(stream, false /* force */, new SubProgressMonitor(monitor, 10));
+            file.create(stream, false /* force */, SubMonitor.convert(monitor).split(10));
         }
     }
 
@@ -1331,7 +1331,7 @@ public class NewProjectCreator  {
             // write the file as UTF-8
             InputStream stream = new ByteArrayInputStream(
                     stringDefinitionTemplate.getBytes("UTF-8")); //$NON-NLS-1$
-            file.create(stream, false /* force */, new SubProgressMonitor(monitor, 10));
+            file.create(stream, false /* force */, SubMonitor.convert(monitor).split(10));
         }
     }
 
@@ -1401,7 +1401,7 @@ public class NewProjectCreator  {
         if (source != null) {
             // Save in the project
             InputStream stream = new ByteArrayInputStream(source);
-            dest.create(stream, false /* force */, new SubProgressMonitor(monitor, 10));
+            dest.create(stream, false /* force */, SubMonitor.convert(monitor).split(10));
         }
     }
 
@@ -1470,7 +1470,7 @@ public class NewProjectCreator  {
             pkgFolder = pkgFolder.getFolder(component);
             if (!pkgFolder.exists()) {
                 pkgFolder.create(true /* force */, true /* local */,
-                        new SubProgressMonitor(monitor, 10));
+                        SubMonitor.convert(monitor).split(10));
             }
         }
 
@@ -1531,7 +1531,7 @@ public class NewProjectCreator  {
         IFile dest = project.getFile(source.getName());
         if (dest.exists() == false) {
             FileInputStream stream = new FileInputStream(source);
-            dest.create(stream, false /* force */, new SubProgressMonitor(monitor, 10));
+            dest.create(stream, false /* force */, SubMonitor.convert(monitor).split(10));
         }
     }
 
@@ -1563,7 +1563,7 @@ public class NewProjectCreator  {
                     JavaCore.newSourceEntry(srcFolder.getFullPath()));
         }
 
-        javaProject.setRawClasspath(entries, new SubProgressMonitor(monitor, 10));
+        javaProject.setRawClasspath(entries, SubMonitor.convert(monitor).split(10));
     }
 
 
@@ -1625,7 +1625,7 @@ public class NewProjectCreator  {
 
         // Save in the project as UTF-8
         InputStream stream = new ByteArrayInputStream(template.getBytes("UTF-8")); //$NON-NLS-1$
-        destFile.create(stream, false /* force */, new SubProgressMonitor(monitor, 10));
+        destFile.create(stream, false /* force */, SubMonitor.convert(monitor).split(10));
     }
 
     /**
@@ -2042,7 +2042,7 @@ public class NewProjectCreator  {
 			    
 			    // Retrieve the Zip file and import the resources.
 				ZipFile zipFile = getZipFileFromPluginDir(importPath);
-				importFilesFromZip(zipFile, destPath, new SubProgressMonitor(monitor, 1));
+				importFilesFromZip(zipFile, destPath, SubMonitor.convert(monitor).split(1));
 				
 				// Add Simple Java DWP.
 				MleSimpleDwp dwp = new MleSimpleDwp(project);
@@ -2237,6 +2237,6 @@ public class NewProjectCreator  {
 
         // Save in the project as UTF-8
         InputStream stream = new ByteArrayInputStream(template.getBytes("UTF-8")); //$NON-NLS-1$
-        destFile.create(stream, false /* force */, new SubProgressMonitor(monitor, 10));
+        destFile.create(stream, false /* force */, SubMonitor.convert(monitor).split(10));
     }
 }

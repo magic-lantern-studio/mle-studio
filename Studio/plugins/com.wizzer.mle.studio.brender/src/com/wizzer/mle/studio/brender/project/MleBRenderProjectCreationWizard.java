@@ -37,7 +37,7 @@ import org.eclipse.core.resources.IResource;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.NullProgressMonitor;
-import org.eclipse.core.runtime.SubProgressMonitor;
+import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.core.runtime.IExecutableExtension;
 import org.eclipse.core.runtime.IConfigurationElement;
 
@@ -162,14 +162,15 @@ public class MleBRenderProjectCreationWizard extends NewMakeProjectWizard implem
 		}
 		
 		// Create and initialize the project.
-		monitor.beginTask(MakeUIPlugin.getResourceString("MakeCCWizard.task_name"), 10);
-		super.doRun(new SubProgressMonitor(monitor, 9));
+		SubMonitor subMonitor = SubMonitor.convert(monitor,
+			MakeUIPlugin.getResourceString("MakeCCWizard.task_name"), 10);
+		super.doRun(subMonitor.split(9));
 		
 		// Configure new project.
 		if (newProject != null)
 		{
 			// Add C++ Nature to the newly created project.
-			CCorePlugin.getDefault().convertProjectFromCtoCC(newProject, new SubProgressMonitor(monitor, 1));
+			CCorePlugin.getDefault().convertProjectFromCtoCC(newProject, subMonitor.split(1));
 		
 			// Configure the new Cpp project.
 			MleTargetCreationOperation runnable = new MleCppProjectCreationOperation(

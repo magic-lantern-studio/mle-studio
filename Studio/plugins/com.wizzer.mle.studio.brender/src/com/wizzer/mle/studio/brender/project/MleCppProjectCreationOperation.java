@@ -61,7 +61,7 @@ import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.core.runtime.Path;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Status;
-import org.eclipse.core.runtime.SubProgressMonitor;
+import org.eclipse.core.runtime.SubMonitor;
 
 import org.eclipse.jface.operation.IRunnableWithProgress;
 
@@ -189,10 +189,11 @@ public class MleCppProjectCreationOperation extends MleTargetCreationOperation
 		}
 		try
 		{
-			monitor.beginTask(MleProjectMessages.getString("MleProjectCreationOperation.op_desc"), 1);
+			SubMonitor subMonitor = SubMonitor.convert(monitor,
+				MleProjectMessages.getString("MleProjectCreationOperation.op_desc"), 1);
 			IWorkspaceRoot root = Activator.getWorkspace().getRoot();
 			
-			createProject(m_project, new SubProgressMonitor(monitor, 1));
+			createProject(m_project, subMonitor.split(1));
 		} finally
 		{
 			monitor.done();
@@ -280,10 +281,11 @@ public class MleCppProjectCreationOperation extends MleTargetCreationOperation
 		int nImports = (imports == null) ? 0 : imports.length;
 		
 		// Begin monitoring the configuration of the new MLE Project.
-		monitor.beginTask(MleProjectMessages.getString("MleProjectCreationOperation.op_desc_proj"), nImports + 1);
+		SubMonitor subMonitor = SubMonitor.convert(monitor,
+			MleProjectMessages.getString("MleProjectCreationOperation.op_desc_proj"), nImports + 1);
 
         // Configure the new MLE Project.
-		configureProject(project, monitor);
+		configureProject(project, subMonitor);
 				
 		// Initialize the Mastering nature.
 		try
@@ -299,7 +301,7 @@ public class MleCppProjectCreationOperation extends MleTargetCreationOperation
 		{
 			for (int i = 0; i < nImports; i++)
 			{
-				doImports(project, imports[i], new SubProgressMonitor(monitor, 1));
+				doImports(project, imports[i], subMonitor.split(1));
 				
 				// Open the specified element in the new MLE Project.
 				String open = imports[i].getAttribute("open");
@@ -318,7 +320,7 @@ public class MleCppProjectCreationOperation extends MleTargetCreationOperation
 		// Create the Makefile hierarchy. This needs to follow configureProject() since
 		// it relies on the project to have the properties already set.
 		if (m_configPage.useTemplate())
-			createMakefiles(project,new SubProgressMonitor(monitor, 1));
+			createMakefiles(project, subMonitor.split(1));
 	}
 	
 	// Configure the mastering nature for the specified project.
@@ -645,7 +647,7 @@ public class MleCppProjectCreationOperation extends MleTargetCreationOperation
 			    
 			    // Retrieve the Zip file and import the resources.
 				ZipFile zipFile = getZipFileFromPluginDir(importPath);
-				importFilesFromZip(zipFile, destPath, new SubProgressMonitor(monitor, 1));
+				importFilesFromZip(zipFile, destPath, SubMonitor.convert(monitor).split(1));
 				
 				// Add Simple BRender DWP.
 				MleSimpleDwp dwp = new MleSimpleDwp(project);
