@@ -793,7 +793,6 @@ public class MleJava2DCapabilityConfigurationPage extends JavaCapabilityConfigur
 		if (compliance != null) {
 			JavaCore.setComplianceOptions(compliance, options);
 
-			options.put(JavaCore.COMPILER_CODEGEN_INLINE_JSR_BYTECODE, JavaCore.DISABLED);
 			options.put(JavaCore.COMPILER_LOCAL_VARIABLE_ATTR, JavaCore.GENERATE);
 			options.put(JavaCore.COMPILER_LINE_NUMBER_ATTR, JavaCore.GENERATE);
 			options.put(JavaCore.COMPILER_SOURCE_FILE_ATTR, JavaCore.GENERATE);
