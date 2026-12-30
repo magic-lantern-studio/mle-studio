@@ -1209,7 +1209,9 @@ public class MleJava2DCapabilityConfigurationPage extends JavaCapabilityConfigur
 	    throws CoreException
 	{
 		try {
-			URL starterURL = new URL(Java2DPlugin.getDefault().getBundle().getEntry("/"), pluginRelativePath);
+			URL starterURL = Java2DPlugin.getDefault().getBundle().getEntry(pluginRelativePath);
+			if (starterURL == null)
+				throw new IOException("No such entry in the plug-in.");
 			return new ZipFile(Platform.asLocalURL(starterURL).getFile());
 		} catch (IOException e) {
 			String message= pluginRelativePath + ": " + e.getMessage();

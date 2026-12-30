@@ -344,7 +344,9 @@ public class MleTemplatePage extends WizardPage
 	    throws CoreException
 	{
 		try {
-			URL starterURL = new URL(MlePlugin.getDefault().getBundle().getEntry("/"), pluginRelativePath);
+			URL starterURL = MlePlugin.getDefault().getBundle().getEntry(pluginRelativePath);
+			if (starterURL == null)
+				throw new IOException("No such entry in the plug-in.");
 			//return new ZipFile(Platform.asLocalURL(starterURL).getFile());
 			return new ZipFile(FileLocator.toFileURL(starterURL).getFile());
 		} catch (IOException e) {

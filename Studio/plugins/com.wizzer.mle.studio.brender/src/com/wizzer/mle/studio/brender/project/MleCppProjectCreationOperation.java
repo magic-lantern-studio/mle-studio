@@ -673,7 +673,9 @@ public class MleCppProjectCreationOperation extends MleTargetCreationOperation
 	{
 		try
 		{
-			URL starterURL = new URL(Activator.getDefault().getBundle().getEntry("/"), pluginRelativePath);
+			URL starterURL = Activator.getDefault().getBundle().getEntry(pluginRelativePath);
+			if (starterURL == null)
+				throw new IOException("No such entry in the plug-in.");
 			//return new ZipFile(Platform.asLocalURL(starterURL).getFile());
 			URL localURL = FileLocator.toFileURL(starterURL);
 			return new ZipFile(localURL.getFile());

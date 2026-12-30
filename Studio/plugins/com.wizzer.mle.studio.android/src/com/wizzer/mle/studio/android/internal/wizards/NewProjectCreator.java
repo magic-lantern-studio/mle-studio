@@ -2069,7 +2069,9 @@ public class NewProjectCreator  {
 	    throws CoreException
 	{
 		try {
-			URL starterURL = new URL(Activator.getDefault().getBundle().getEntry("/"), pluginRelativePath);
+			URL starterURL = Activator.getDefault().getBundle().getEntry(pluginRelativePath);
+			if (starterURL == null)
+				throw new IOException("No such entry in the plug-in.");
 			return new ZipFile(Platform.asLocalURL(starterURL).getFile());
 		} catch (IOException e) {
 			String message= pluginRelativePath + ": " + e.getMessage();

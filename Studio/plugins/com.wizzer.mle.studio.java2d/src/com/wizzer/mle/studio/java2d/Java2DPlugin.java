@@ -28,7 +28,6 @@
 package com.wizzer.mle.studio.java2d;
 
 // Import Eclipse classes.
-import java.net.MalformedURLException;
 import java.net.URL;
 
 import org.eclipse.core.runtime.Platform;
@@ -86,12 +85,9 @@ public class Java2DPlugin extends AbstractUIPlugin
 	 */
 	public ImageDescriptor getImageDescriptor(String name)
 	{
-		try {
-			URL url= new URL(getBundle().getEntry("/"), name);
-			return ImageDescriptor.createFromURL(url);
-		} catch (MalformedURLException e) {
-			return ImageDescriptor.getMissingImageDescriptor();
-		}
+		// A missing entry gives a null URL, which gives the missing image descriptor.
+		URL url = getBundle().getEntry(name);
+		return ImageDescriptor.createFromURL(url);
 	}
 
 	/**
