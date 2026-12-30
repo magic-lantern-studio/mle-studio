@@ -21,7 +21,8 @@ Require-Bundle: org.eclipse.core.runtime,
  com.wizzer.mle.studio.framework;bundle-version="1.0.0",
  org.junit,
  org.eclipse.e4.ui.model.workbench;bundle-version="2.1.700",
- javax.xml.bind;bundle-version="2.2.0"
+ jakarta.xml.bind-api;bundle-version="4.0.0",
+ com.sun.xml.bind.jaxb-osgi;bundle-version="4.0.0"
 Bundle-ActivationPolicy: lazy
 Export-Package: com.wizzer.mle.studio,
  com.wizzer.mle.studio.actions,

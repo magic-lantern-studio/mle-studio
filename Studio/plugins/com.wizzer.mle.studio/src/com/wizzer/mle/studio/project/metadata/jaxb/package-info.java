@@ -5,5 +5,5 @@
 // Generated on: 2010.12.22 at 03:48:53 PM MST 
 //
 
-@javax.xml.bind.annotation.XmlSchema(namespace = "http://www.wizzerworks.com/MLE/MetaDataSchema", elementFormDefault = javax.xml.bind.annotation.XmlNsForm.QUALIFIED)
+@jakarta.xml.bind.annotation.XmlSchema(namespace = "http://www.wizzerworks.com/MLE/MetaDataSchema", elementFormDefault = jakarta.xml.bind.annotation.XmlNsForm.QUALIFIED)
 package com.wizzer.mle.studio.project.metadata.jaxb;
