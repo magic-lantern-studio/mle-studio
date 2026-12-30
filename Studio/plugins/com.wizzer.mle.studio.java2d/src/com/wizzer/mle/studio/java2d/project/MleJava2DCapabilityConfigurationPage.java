@@ -75,7 +75,7 @@ import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.core.runtime.OperationCanceledException;
 import org.eclipse.core.runtime.Path;
-import org.eclipse.core.runtime.Platform;
+import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.SubMonitor;
 import org.eclipse.core.runtime.SubProgressMonitor;
@@ -1212,7 +1212,7 @@ public class MleJava2DCapabilityConfigurationPage extends JavaCapabilityConfigur
 			URL starterURL = Java2DPlugin.getDefault().getBundle().getEntry(pluginRelativePath);
 			if (starterURL == null)
 				throw new IOException("No such entry in the plug-in.");
-			return new ZipFile(Platform.asLocalURL(starterURL).getFile());
+			return new ZipFile(FileLocator.toFileURL(starterURL).getFile());
 		} catch (IOException e) {
 			String message= pluginRelativePath + ": " + e.getMessage();
 			Status status= new Status(IStatus.ERROR, Java2DPlugin.getID(), IStatus.ERROR, message, e);

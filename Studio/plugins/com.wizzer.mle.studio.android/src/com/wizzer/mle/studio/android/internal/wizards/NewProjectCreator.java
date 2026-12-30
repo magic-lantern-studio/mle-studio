@@ -98,6 +98,7 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.OperationCanceledException;
 import org.eclipse.core.runtime.Path;
+import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.SubProgressMonitor;
@@ -2072,7 +2073,7 @@ public class NewProjectCreator  {
 			URL starterURL = Activator.getDefault().getBundle().getEntry(pluginRelativePath);
 			if (starterURL == null)
 				throw new IOException("No such entry in the plug-in.");
-			return new ZipFile(Platform.asLocalURL(starterURL).getFile());
+			return new ZipFile(FileLocator.toFileURL(starterURL).getFile());
 		} catch (IOException e) {
 			String message= pluginRelativePath + ": " + e.getMessage();
 			Status status= new Status(IStatus.ERROR, Activator.getID(), IStatus.ERROR, message, e);
