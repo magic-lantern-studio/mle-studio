@@ -89,7 +89,7 @@ public class MasterTargetDelegate implements IWorkbenchWindowActionDelegate
 		{
 			IResource resource = null;
 			IStructuredSelection structuredSelection = (IStructuredSelection) selection;
-			Iterator iter = structuredSelection.iterator();
+			Iterator<?> iter = structuredSelection.iterator();
 			while (iter.hasNext())
 			{
 				Object next = iter.next();
