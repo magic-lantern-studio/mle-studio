@@ -8,7 +8,7 @@ Bundle-Vendor: Wizzer Works
 Require-Bundle: org.eclipse.ui,
  org.eclipse.core.runtime,
  com.wizzer.mle.studio.framework;bundle-version="1.0.0"
-Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Export-Package: com.wizzer.mle.studio.framework.ext
 Import-Package: com.wizzer.mle.studio.framework,
