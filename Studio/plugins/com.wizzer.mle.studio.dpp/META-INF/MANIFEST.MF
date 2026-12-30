@@ -25,7 +25,7 @@ Export-Package: com.wizzer.mle.studio.dpp,
  com.wizzer.mle.studio.dpp.nature,
  com.wizzer.mle.studio.dpp.project,
  com.wizzer.mle.studio.dpp.properties
-Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Import-Package: com.wizzer.mle.studio.framework,
  com.wizzer.mle.studio.framework.attribute,
  com.wizzer.mle.studio.framework.command,
