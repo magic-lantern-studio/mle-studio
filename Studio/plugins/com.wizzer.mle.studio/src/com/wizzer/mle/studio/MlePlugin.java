@@ -34,7 +34,6 @@ package com.wizzer.mle.studio;
 // Import standard Java classes.
 import java.util.*;
 import java.net.URL;
-import java.net.MalformedURLException;
 
 // Import Eclipse classes.
 import org.eclipse.core.resources.IWorkspace;
@@ -133,12 +132,9 @@ public class MlePlugin extends AbstractUIPlugin
 	 */
 	public ImageDescriptor getImageDescriptor(String name)
 	{
-		try {
-			URL url= new URL(getBundle().getEntry("/"), name);
-			return ImageDescriptor.createFromURL(url);
-		} catch (MalformedURLException e) {
-			return ImageDescriptor.getMissingImageDescriptor();
-		}
+		// A missing entry gives a null URL, which gives the missing image descriptor.
+		URL url = getBundle().getEntry(name);
+		return ImageDescriptor.createFromURL(url);
 	}
 	
 	/**
